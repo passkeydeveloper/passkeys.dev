@@ -16,6 +16,8 @@ Where suppoted, Related Origin Requests (ROR) can help Relying Parties offer use
 > [!WARNING]
 > **ROR is designed to be used when federation is _not_ possible!** It is **recommended** that Relying Parties first consider leveraging industry-standard federation protocols such as [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html). Federation achieves a centralized login experience by using a dedicated login page (e.g., login.example.com) that serves as the authentication point for all origins and services.
 
+ROR assumes the related sites share an account system and can associate a passkey with the same user.
+
 > [!NOTE]
 > ROR is a WebAuthn feature for the web. App platforms have existing mechanisms for mapping native apps to one or more web origins: [Digital Asset Links](https://developers.google.com/identity/credential-sharing/set-up) for Android and [Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains) on Apple platforms.
 
@@ -192,13 +194,12 @@ This flow assumes the [autofill UI](/docs/reference/terms/#autofill-ui) for pass
 
 1. Make a conditional WebAuthn request normally on page load
 2. If the promise resolves, process the WebAuthn response as normal and sign the user in
-3. If the the user enters a username and continues:
+3. If the user enters a username and continues:
       - abort the conditional WebAuthn request
       - send a request to your backend to retrieve the RP ID for the username
-4. Redirect the user to the origin matching the RP ID (typically using a federation protocol)
-5. Fetch fresh WebAuthn parameters from the backend
-6. Call WebAuthn with the fresh parameters and the correct RP ID
-7. Redirect the user back to the original origin with the necessary artifacts (typically a federated assertion or token)
+4. If the passkey uses a different RP ID, choose the sign-in path:
+      - If the client supports ROR and the passkey's RP ID lists the current origin in its well-known document, stay on the current page. Fetch fresh request options with `rpId` set to the passkey's original RP ID, call WebAuthn, and verify the assertion on the server against that RP ID and the expected calling origin.
+      - Otherwise, redirect to an origin matching the passkey's RP ID. Start a fresh WebAuthn request there. After successful verification, return the user to the original service through the federation flow.
 
 #### Example
 
@@ -209,7 +210,7 @@ In this example, passkeys have previously been rolled out to the following users
 
 A user with a passkey for `shopping.com` navigates to `https://shopping.com`, clicks into the username field, selects their passkey, performs user verification, and is then signed in!
 
-A user with a passkey for `shopping.co.uk` has traveled to the US and navigates to `https://shopping.co.uk`. Based on location data, the user is redirected to `https://shopping.com`. They click into the username field and do not see any passkey available. They then type their username and click continue. A backend lookup occurs, the user is redirected to `https://shopping.co.uk`, WebAuthn is now invoked with an RP ID of `shopping.co.uk`, the user selects their passkey, performs user verification, and is redirected back to `https://shopping.com`!
+A user with a passkey for `shopping.co.uk` has traveled to the US and navigates to `https://shopping.co.uk`. Based on location data, the user is redirected to `https://shopping.com`. They click into the username field and do not see any passkey available. They then type their username and click continue. The backend finds that the passkey uses the RP ID `shopping.co.uk`. If the browser supports ROR and the `shopping.co.uk` well-known document lists `https://shopping.com`, the user can select that passkey on the US site. Otherwise, the US site redirects to `https://shopping.co.uk` for authentication and receives the result through federation.
 
 ## Additional Information
 
