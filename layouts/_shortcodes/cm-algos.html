@@ -1,0 +1,202 @@
+{{- /*
+    Renders the credential manager algorithm support table from
+    data/cm-algos.json (schema: schemas/cm-algos.schema.json).
+
+    The table is fully rendered server-side; assets/js/cm-algos.js adds
+    search, filtering and sorting on top. Classes are prefixed "cma-" (safelisted in PurgeCSS).
+
+    To add an algorithm column: add it to $algorithms below AND to the schema.
+    To add an architecture: add it to $architectures / $archOrder below AND to the schema.
+*/ -}}
+{{- $page := .Page -}}
+{{- $data := index hugo.Data "cm-algos" -}}
+{{- if not $data -}}
+  {{- errorf "shortcode [cm-algos] - data/cm-algos.json not found (%s)" .Position -}}
+{{- end -}}
+
+{{- /* Column order, left to right */ -}}
+{{- $algorithms := slice "ML-DSA-87" "ML-DSA-65" "ML-DSA-44" "ES512" "ES384" "Ed25519" "ES256" "RS256" -}}
+
+{{- /* Font Awesome Free has no USB drive or Chromium icon: "usb-drive" is a local SVG
+       (see the define at the bottom), and Chromium uses the monochrome Chrome mark,
+       which has the same shape. */ -}}
+{{- $archOrder := slice "security-key" "chromium-extension" "webkit-extension" "gecko-extension" "native-macos" "native-ios" "native-android" "native-linux" "native-windows" -}}
+{{- $architectures := dict
+  "security-key"       (dict "label" "Security Key"       "icon" "usb-drive")
+  "chromium-extension" (dict "label" "Chromium Extension" "icon" "fab fa-chrome")
+  "webkit-extension"   (dict "label" "WebKit Extension"   "icon" "fab fa-apple")
+  "gecko-extension"    (dict "label" "Gecko Extension"    "icon" "fab fa-firefox-browser")
+  "native-macos"       (dict "label" "Native: macOS"      "icon" "fab fa-apple")
+  "native-ios"         (dict "label" "Native: iOS"        "icon" "fab fa-apple")
+  "native-android"     (dict "label" "Native: Android"    "icon" "fab fa-android")
+  "native-linux"       (dict "label" "Native: Linux"      "icon" "fab fa-linux")
+  "native-windows"     (dict "label" "Native: Windows"    "icon" "fab fa-windows")
+-}}
+
+{{- /* rank drives sorting (higher = better support) */ -}}
+{{- $statusOrder := slice "yes" "beta" "future" "no" "unknown" -}}
+{{- $statuses := dict
+  "yes"     (dict "label" "Yes"     "tip" "Supported"      "icon" "fas fa-circle-check"  "class" "text-success"          "rank" 4)
+  "beta"    (dict "label" "Beta"    "tip" "Beta"           "icon" "fas fa-flask-vial"    "class" "text-warning"          "rank" 3)
+  "future"  (dict "label" "Future"  "tip" "Planned"        "icon" "fas fa-calendar-days" "class" "text-body"             "rank" 2)
+  "no"      (dict "label" "No"      "tip" "Not supported"  "icon" "fas fa-circle-xmark"  "class" "text-danger"           "rank" 1)
+  "unknown" (dict "label" "Unknown" "tip" "Unknown"        "icon" "fas fa-circle-question" "class" "text-body-tertiary"   "rank" 0)
+-}}
+
+{{- $footnoteIds := slice -}}
+{{- range $data.footnotes }}{{ $footnoteIds = $footnoteIds | append .id }}{{ end -}}
+
+<div class="cma" data-cma>
+  <div class="cma-controls cma-js-only row g-2 align-items-end mb-2">
+    <div class="col-12 col-md-4">
+      <label class="form-label small mb-1" for="cma-search">Search</label>
+      <input type="search" class="form-control form-control-sm" id="cma-search" placeholder="Credential manager name" autocomplete="off" data-cma-search>
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+      <label class="form-label small mb-1" for="cma-arch">Architecture</label>
+      <select class="form-select form-select-sm" id="cma-arch" data-cma-arch>
+        <option value="">All architectures</option>
+        {{- range $archOrder }}
+        <option value="{{ . }}">{{ (index $architectures .).label }}</option>
+        {{- end }}
+      </select>
+    </div>
+    <div class="col-6 col-sm-3 col-md-2">
+      <label class="form-label small mb-1" for="cma-alg">Algorithm</label>
+      <select class="form-select form-select-sm" id="cma-alg" data-cma-alg>
+        <option value="">Any</option>
+        {{- range $algorithms }}
+        <option value="{{ . }}">{{ . }}</option>
+        {{- end }}
+      </select>
+    </div>
+    <div class="col-6 col-sm-3 col-md-2">
+      <label class="form-label small mb-1" for="cma-status">Support</label>
+      <select class="form-select form-select-sm" id="cma-status" data-cma-status>
+        <option value="">Any</option>
+        {{- range $statusOrder }}
+        <option value="{{ . }}">{{ (index $statuses .).label }}</option>
+        {{- end }}
+      </select>
+    </div>
+    <div class="col-12 col-md-1 d-grid">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-cma-reset>Reset</button>
+    </div>
+  </div>
+
+  <div class="cma-legend small text-body-secondary mb-2">
+    {{- range $statusOrder }}
+    {{- $s := index $statuses . }}
+    <span class="cma-legend-item text-nowrap">{{ partial "inline/cma-status-icon.html" (dict "page" $page "status" $s) }} {{ $s.label }}</span>
+    {{- end }}
+    <span class="cma-count cma-js-only ms-md-auto" aria-live="polite" data-cma-count></span>
+  </div>
+
+  <div class="table-responsive cma-scroll">
+    <table class="table table-sm align-top cma-table" data-cma-table>
+      <thead>
+        <tr>
+          <th scope="col" class="cma-col-name" aria-sort="ascending">
+            <button type="button" class="cma-sort cma-sort-asc" data-cma-sort="name">Name</button>
+          </th>
+          <th scope="col" class="cma-col-arch">
+            <button type="button" class="cma-sort" data-cma-sort="arch">Architecture</button>
+          </th>
+          {{- range $algorithms }}
+          <th scope="col" class="cma-col-alg text-center" data-cma-col="{{ . }}">
+            <button type="button" class="cma-sort" data-cma-sort="alg" data-cma-key="{{ . }}">{{ . }}</button>
+          </th>
+          {{- end }}
+        </tr>
+      </thead>
+      <tbody>
+        {{- range $i, $m := sort $data.managers "name" }}
+        {{- $first := index $architectures (index $m.architectures 0) }}
+        <tr{{ if not (modBool $i 2) }} class="cma-stripe"{{ end }} data-cma-row data-name="{{ lower $m.name }}" data-arch="{{ delimit $m.architectures " " }}" data-arch-label="{{ lower $first.label }}">
+          <th scope="row" class="cma-col-name">{{ with $m.url }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $m.name }}</a>{{ else }}{{ $m.name }}{{ end }}</th>
+          <td class="cma-col-arch">
+            {{- range $key := $m.architectures }}
+            {{- $a := index $architectures $key }}
+            {{- if not $a }}{{ errorf "shortcode [cm-algos] - %q has unknown architecture %q" $m.name $key }}{{ end }}
+            <div class="cma-arch text-nowrap">
+              {{- if eq $a.icon "usb-drive" }}{{ partial "inline/cma-usb-drive.html" . }}{{ else }}{{ partial "assets/icon.html" (dict "page" $page "icon" (printf "%s fa-fw" $a.icon)) }}{{ end }}
+              <span>{{ $a.label }}</span>
+            </div>
+            {{- end }}
+          </td>
+          {{- range $alg := $algorithms }}
+          {{- $cell := index $m.algorithms $alg | default dict }}
+          {{- $key := $cell.status | default "unknown" }}
+          {{- $s := index $statuses $key }}
+          {{- $tip := $s.tip }}
+          {{- with $cell.version }}{{ $tip = printf "%s (version %s)" $tip . }}{{ end }}
+          <td class="cma-col-alg text-center" data-cma-col="{{ $alg }}" data-status="{{ $key }}" data-rank="{{ $s.rank }}">
+            <span class="cma-status" data-bs-toggle="tooltip" data-bs-title="{{ $alg }}: {{ $tip }}" tabindex="0">
+              {{- partial "inline/cma-status-icon.html" (dict "page" $page "status" $s) -}}
+              <span class="visually-hidden">{{ $alg }}: {{ $tip }}</span>
+            </span>
+            {{- with $cell.notes }}
+            <sup class="cma-fn-refs">
+              {{- range $i, $n := . }}
+              {{- if not (in $footnoteIds $n) }}{{ errorf "shortcode [cm-algos] - %s / %s references undefined footnote %q" $m.name $alg $n }}{{ end }}
+              {{- if $i }},{{ end }}<a href="#cma-fn-{{ $n }}" aria-label="Footnote {{ $n }}">{{ $n }}</a>
+              {{- end -}}
+            </sup>
+            {{- end }}
+            {{- with $cell.version }}
+            <div class="cma-version small text-body-secondary">{{ . }}</div>
+            {{- end }}
+            {{- with $cell.aaguid }}
+            <div class="cma-aaguid">
+              <span data-bs-toggle="tooltip" data-bs-title="{{ lower . }}" data-cma-aaguid-tip>
+                <button type="button" class="cma-aaguid-btn" data-bs-toggle="modal" data-bs-target="#cma-aaguid-modal"
+                  data-cma-aaguid="{{ lower . }}" data-cma-aaguid-label="{{ $m.name }} &middot; {{ $alg }}"
+                  aria-label="Show AAGUID for {{ $m.name }} {{ $alg }}">AAGUID</button>
+              </span>
+            </div>
+            {{- end }}
+          </td>
+          {{- end }}
+        </tr>
+        {{- end }}
+        <tr class="cma-empty cma-hidden" data-cma-empty>
+          <td colspan="{{ add 2 (len $algorithms) }}" class="text-center text-body-secondary py-3">No credential managers match the current filters.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {{- with $data.footnotes }}
+  <ul class="cma-footnotes list-unstyled small text-body-secondary text-end mt-2">
+    {{- range . }}
+    <li id="cma-fn-{{ .id }}"><sup>{{ .id }}</sup> {{ .text | $page.RenderString }}</li>
+    {{- end }}
+  </ul>
+  {{- end }}
+
+  <div class="modal fade" id="cma-aaguid-modal" tabindex="-1" aria-labelledby="cma-aaguid-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2">
+          <div>
+            <h2 class="modal-title fs-6" id="cma-aaguid-title">AAGUID</h2>
+            <div class="small text-body-secondary" data-cma-aaguid-label></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body d-flex align-items-center gap-2">
+          <code class="cma-aaguid-value text-body flex-grow-1" data-cma-aaguid-value></code>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-cma-aaguid-copy>Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{- define "_partials/inline/cma-status-icon.html" -}}
+  <span class="{{ .status.class }}" aria-hidden="true">{{ partial "assets/icon.html" (dict "page" .page "icon" (printf "%s fa-fw" .status.icon) "spacing" false) }}</span>
+{{- end -}}
+
+{{- define "_partials/inline/cma-usb-drive.html" -}}
+<svg class="cma-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="M16 9h5v6h-5"/><path d="M18.5 11.25v1.5"/></svg>
+{{- end -}}

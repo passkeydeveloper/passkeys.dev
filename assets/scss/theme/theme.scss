@@ -114,3 +114,256 @@ p a:hover,li a:hover {
     }
   }
 }
+
+/* Credential manager algorithm support table (layouts/_shortcodes/cm-algos.html).
+   All classes are prefixed "cma-" and safelisted in config/postcss.config.js. */
+.cma:not(.cma-ready) .cma-js-only {
+  display: none !important;
+}
+
+.cma-hidden {
+  display: none !important;
+}
+
+.cma-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.cma-table {
+  font-size: 0.9rem;
+
+  thead th {
+    white-space: nowrap;
+    vertical-align: bottom;
+    font-size: 0.85rem;
+  }
+
+  /* Keep the name visible while scrolling horizontally */
+  .cma-col-name {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--bs-body-bg);
+    min-width: 10rem;
+  }
+
+  .cma-col-alg {
+    min-width: 4.5rem;
+    /* Contain the absolutely positioned .visually-hidden labels; otherwise they escape the
+       scroll box and widen the whole page on small screens */
+    position: relative;
+  }
+
+  /* More breathing room than .table-sm's 0.25rem, so single-architecture rows aren't cramped */
+  tbody > tr > * {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
+  /* Very faint zebra stripe; uses Bootstrap's table overlay so the sticky name cell matches */
+  .cma-stripe > * {
+    --bs-table-bg-type: rgba(var(--bs-emphasis-color-rgb), 0.025);
+  }
+
+  .cma-col-active {
+    background-color: var(--bs-tertiary-bg);
+  }
+}
+
+.cma-arch + .cma-arch {
+  margin-top: 0.25rem;
+}
+
+.cma-status {
+  font-size: 1.15rem;
+  cursor: help;
+}
+
+.cma-version {
+  line-height: 1.1;
+}
+
+.cma-aaguid-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: 0.7rem;
+  line-height: 1.1;
+  color: var(--bs-secondary-color);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-link-color);
+  }
+}
+
+.cma-aaguid-value {
+  user-select: all;
+  word-break: break-all;
+}
+
+/* Match the site's link hover (see "p a, li a" above) for links inside the table */
+.cma-col-name a,
+.cma-fn-refs a {
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.3s;
+
+  &:hover {
+    border-bottom-color: #0056b3;
+    background-color: #f0f0f0;
+  }
+}
+
+@if $enable-dark-mode {
+  @include color-mode(dark) {
+    .cma-col-name a:hover,
+    .cma-fn-refs a:hover {
+      border-bottom-color: #66b2ff;
+      background-color: #333333;
+    }
+  }
+}
+
+.cma-svg-icon {
+  width: 1.25em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.cma-sort {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &::after {
+    content: "\21C5"; /* ⇅ */
+    margin-left: 0.25rem;
+    opacity: 0.35;
+  }
+
+  &.cma-sort-asc::after {
+    content: "\25B2"; /* ▲ */
+    opacity: 1;
+    font-size: 0.7em;
+  }
+
+  &.cma-sort-desc::after {
+    content: "\25BC"; /* ▼ */
+    opacity: 1;
+    font-size: 0.7em;
+  }
+}
+
+/* Small screens: one card per credential manager instead of a wide table.
+   Header becomes a wrapped row of sort buttons; algorithms become a labelled 4-column grid. */
+@include media-breakpoint-down(lg) {
+  .cma-count {
+    flex-basis: 100%;
+  }
+
+  .cma-table {
+    display: block;
+
+    thead,
+    tbody {
+      display: block;
+    }
+
+    thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+      &::before {
+        content: "Sort by";
+        flex-basis: 100%;
+        font-size: 0.8rem;
+        color: var(--bs-secondary-color);
+      }
+    }
+
+    thead th,
+    thead th.cma-col-name,
+    thead th.cma-col-alg {
+      display: block;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+      position: static;
+      text-align: start;
+      background-color: transparent;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+    }
+
+    tbody > tr > * {
+      border-bottom-width: 0;
+      min-width: 0;
+    }
+
+    tbody .cma-col-name {
+      grid-column: 1 / -1;
+      position: static;
+      background-color: transparent;
+      padding-bottom: 0.25rem;
+    }
+
+    .cma-col-arch {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.75rem;
+      padding-top: 0;
+      font-size: 0.8rem;
+    }
+
+    .cma-arch + .cma-arch {
+      margin-top: 0;
+    }
+
+    tbody .cma-col-alg {
+      display: block;
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+
+      &::before {
+        content: attr(data-cma-col);
+        display: block;
+        margin-bottom: 0.15rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--bs-secondary-color);
+      }
+    }
+
+    .cma-empty {
+      display: block;
+
+      td {
+        display: block;
+      }
+    }
+  }
+}
+
+/* Tablets: room for all eight algorithms on one line of the card */
+@include media-breakpoint-between(md, lg) {
+  .cma-table tbody tr {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}

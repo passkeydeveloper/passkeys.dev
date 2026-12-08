@@ -5,7 +5,8 @@
   "scripts": {
     "start": "hugo server --disableFastRender --printI18nWarnings",
     "build": "hugo --gc --minify",
-    "mod:update": "hugo mod get -u ./... && hugo mod tidy"
+    "mod:update": "hugo mod get -u ./... && hugo mod tidy",
+    "validate:data": "node scripts/validate-data.mjs"
   },
   "dependencies": {
     "@fullhuman/postcss-purgecss": "^8.0.0",
@@ -13,5 +14,8 @@
     "cssnano": "^8.0.2",
     "cssnano-preset-advanced": "^8.0.2",
     "postcss-cli": "^11.0.1"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
   }
 }

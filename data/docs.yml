@@ -25,14 +25,24 @@
 
 - title: Reference
   pages:
-    - title: Android
-    - title: "iOS & iPadOS"
-      link: ios
-    - title: Chrome OS
-      link: chromeos
-    - title: macOS
-    - title: Windows
-    - title: Known Issues
+    - title: Platforms
+      pages:
+        - title: Android
+          link: /docs/reference/android/
+        - title: "iOS & iPadOS"
+          link: /docs/reference/ios/
+        - title: Chrome OS
+          link: /docs/reference/chromeos/
+        - title: macOS
+          link: /docs/reference/macos/
+        - title: Windows
+          link: /docs/reference/windows/
+    - title: Credential Managers
+      pages:
+        - title: Algorithm Support
+          link: alg-support
+        - title: Known Issues
+          link: /docs/reference/known-issues/
     - title: Specifications
       link: specs
     - title: Terms

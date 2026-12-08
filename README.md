@@ -14,9 +14,15 @@ Once these are installed, enable pre-commit linting:
 1. In the project folder, run `git config core.hooksPath .git-hooks`
 2. Make the hook executable: `chmod a+x .git-hooks/pre-commit`
 
+The pre-commit hook also validates data files against their JSON schemas (`npm run validate:data`), so run `npm install` first.
+
 Then run `hugo server` to start the dev server!
 
 The site will be available locally at http://localhost:1313.
+
+## Data-driven pages
+
+The [credential manager algorithm support](content/en/docs/reference/credential-managers/alg-support.md) table is generated from `data/cm-algos.json`. Edit the JSON, not the page. The file declares its schema (`schemas/cm-algos.schema.json`), so editors like VS Code autocomplete and validate it as you type.
 
 ## Managing Hugo
 
