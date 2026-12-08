@@ -1,0 +1,64 @@
+{
+  "$schema": "../schemas/cm-algos.schema.json",
+  "footnotes": [
+    { "id": "1", "text": "Briefly supported between Beta 8.12.44 and Nightly 8.12.52.5." }
+  ],
+  "managers": [
+    {
+      "name": "Dashlane",
+      "architectures": ["native-macos", "native-android", "chromium-extension", "webkit-extension", "gecko-extension"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "yes", "version": "v6.2649.1" },
+        "ML-DSA-44": { "status": "yes", "version": "v6.2649.1" },
+        "ES512": { "status": "no" },
+        "ES384": { "status": "yes", "version": "v6.2649.1" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
+    },
+    {
+      "name": "Dashlane",
+      "architectures": ["native-ios"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "yes", "version": "v6.2649.0" },
+        "ML-DSA-44": { "status": "yes", "version": "v6.2649.0" },
+        "ES512": { "status": "no" },
+        "ES384": { "status": "yes", "version": "v6.2649.0" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
+    },
+    {
+      "name": "Enpass",
+      "architectures": ["native-macos", "native-android", "native-ios", "chromium-extension", "webkit-extension"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "future", "version": "6.14.4" },
+        "ML-DSA-44": { "status": "future", "version": "6.14.4" },
+        "ES512": { "status": "no" },
+        "ES384": { "status": "future", "version": "6.14.4" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
+    },
+    {
+      "name": "Bitwarden",
+      "architectures": ["native-macos", "native-android", "native-ios", "native-windows", "chromium-extension", "gecko-extension", "webkit-extension"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "future" },
+        "ML-DSA-44": { "status": "future" },
+        "ES512": { "status": "future" },
+        "ES384": { "status": "future" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
+    }
+  ]
+}

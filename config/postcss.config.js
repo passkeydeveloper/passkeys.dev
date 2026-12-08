@@ -80,6 +80,7 @@ const purgecss = purgeCSSPlugin({
       /^cky-/,             // CookieYes
 
       // Component-specific prefixes
+      /^cma-/,             // Credential manager algorithm table (JS-toggled classes)
       /clipboard-/,        // Clipboard component
       /command-/,          // Command component
       /search-/,           // Search functionality (includes search-input, search-data-table)

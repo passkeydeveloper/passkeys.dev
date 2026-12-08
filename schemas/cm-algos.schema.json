@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://passkeys.dev/schemas/cm-algos.schema.json",
+  "title": "Credential manager algorithm support",
+  "description": "Source data for the credential manager algorithm support table (data/cm-algos.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["managers"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "footnotes": {
+      "description": "Footnotes referenced from algorithm entries via 'notes'. Rendered in this order below the table.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/footnote" }
+    },
+    "managers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/manager" }
+    }
+  },
+  "$defs": {
+    "footnote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": {
+          "description": "Short marker shown as the superscript, e.g. \"1\" or \"a\".",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,4}$"
+        },
+        "text": {
+          "description": "Footnote text. Markdown is allowed.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "architecture": {
+      "enum": [
+        "security-key",
+        "chromium-extension",
+        "webkit-extension",
+        "gecko-extension",
+        "native-macos",
+        "native-ios",
+        "native-android",
+        "native-linux",
+        "native-windows"
+      ]
+    },
+    "manager": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "architectures", "algorithms"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "description": "Optional link for the name (e.g. the product's passkey page). Opens in a new tab.",
+          "type": "string",
+          "pattern": "^https://\\S+$"
+        },
+        "architectures": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/architecture" }
+        },
+        "algorithms": {
+          "description": "Support per algorithm. An omitted algorithm is shown as unknown.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ML-DSA-87": { "$ref": "#/$defs/support" },
+            "ML-DSA-65": { "$ref": "#/$defs/support" },
+            "ML-DSA-44": { "$ref": "#/$defs/support" },
+            "ES512": { "$ref": "#/$defs/support" },
+            "ES384": { "$ref": "#/$defs/support" },
+            "Ed25519": { "$ref": "#/$defs/support" },
+            "ES256": { "$ref": "#/$defs/support" },
+            "RS256": { "$ref": "#/$defs/support" }
+          }
+        }
+      }
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["yes", "no", "future", "beta"]
+        },
+        "version": {
+          "description": "Version that added (or will add) support, e.g. \"2.4\" or \"iOS 26\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "aaguid": {
+          "description": "Optional AAGUID for this entry, shown on hover and in a dialog.",
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "notes": {
+          "description": "Footnote ids, rendered as superscripts.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

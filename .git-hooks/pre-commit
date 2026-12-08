@@ -1,4 +1,11 @@
 #!/bin/bash
 
+status=0
+
 echo "Running pre-commit checks..."
-markdownlint-cli2 "*.md" "content/**/*.md"
+markdownlint-cli2 "*.md" "content/**/*.md" || status=1
+
+echo "Validating data files against JSON schemas..."
+node scripts/validate-data.mjs || status=1
+
+exit $status
