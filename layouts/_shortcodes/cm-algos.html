@@ -6,7 +6,7 @@
     search, filtering and sorting on top. Classes are prefixed "cma-" (safelisted in PurgeCSS).
 
     To add an algorithm column: add it to $algorithms below AND to the schema.
-    To add an architecture: add it to $architectures / $archOrder below AND to the schema.
+    To add an architecture: add it to $architectures below AND to the schema.
 */ -}}
 {{- $page := .Page -}}
 {{- $data := index hugo.Data "cm-algos" -}}
@@ -20,7 +20,6 @@
 {{- /* Font Awesome Free has no USB drive or Chromium icon: "usb-drive" is a local SVG
        (see the define at the bottom), and Chromium uses the monochrome Chrome mark,
        which has the same shape. */ -}}
-{{- $archOrder := slice "security-key" "chromium-extension" "webkit-extension" "gecko-extension" "native-macos" "native-ios" "native-android" "native-linux" "native-windows" -}}
 {{- $architectures := dict
   "security-key"       (dict "label" "Security Key"       "icon" "usb-drive")
   "chromium-extension" (dict "label" "Chromium Extension" "icon" "fab fa-chrome")
@@ -38,7 +37,7 @@
 {{- $statuses := dict
   "yes"     (dict "label" "Yes"     "tip" "Supported"      "icon" "fas fa-circle-check"  "class" "text-success"          "rank" 4)
   "beta"    (dict "label" "Beta"    "tip" "Beta"           "icon" "fas fa-flask-vial"    "class" "text-warning"          "rank" 3)
-  "future"  (dict "label" "Future"  "tip" "Planned"        "icon" "fas fa-calendar-plus" "class" "text-body"             "rank" 2)
+  "future"  (dict "label" "Future"  "tip" "Planned"        "icon" "far fa-calendar-plus" "class" "text-body"             "rank" 2)
   "no"      (dict "label" "No"      "tip" "Not supported"  "icon" "fas fa-circle-xmark"  "class" "text-danger"           "rank" 1)
   "unknown" (dict "label" "Unknown" "tip" "Unknown"        "icon" "fas fa-circle-question" "class" "text-body-tertiary"   "rank" 0)
 -}}
@@ -48,20 +47,11 @@
 
 <div class="cma" data-cma>
   <div class="cma-controls cma-js-only row g-2 align-items-end mb-2">
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-5">
       <label class="form-label small mb-1" for="cma-search">Search</label>
       <input type="search" class="form-control form-control-sm" id="cma-search" placeholder="Credential manager name" autocomplete="off" data-cma-search>
     </div>
-    <div class="col-12 col-sm-6 col-md-3">
-      <label class="form-label small mb-1" for="cma-arch">Architecture</label>
-      <select class="form-select form-select-sm" id="cma-arch" data-cma-arch>
-        <option value="">All architectures</option>
-        {{- range $archOrder }}
-        <option value="{{ . }}">{{ (index $architectures .).label }}</option>
-        {{- end }}
-      </select>
-    </div>
-    <div class="col-6 col-sm-3 col-md-2">
+    <div class="col-6 col-md-3">
       <label class="form-label small mb-1" for="cma-alg">Algorithm</label>
       <select class="form-select form-select-sm" id="cma-alg" data-cma-alg>
         <option value="">Any</option>
@@ -70,7 +60,7 @@
         {{- end }}
       </select>
     </div>
-    <div class="col-6 col-sm-3 col-md-2">
+    <div class="col-6 col-md-3">
       <label class="form-label small mb-1" for="cma-status">Support</label>
       <select class="form-select form-select-sm" id="cma-status" data-cma-status>
         <option value="">Any</option>
@@ -99,9 +89,6 @@
           <th scope="col" class="cma-col-name" aria-sort="ascending">
             <button type="button" class="cma-sort cma-sort-asc" data-cma-sort="name">Name</button>
           </th>
-          <th scope="col" class="cma-col-arch">
-            <button type="button" class="cma-sort" data-cma-sort="arch">Architecture</button>
-          </th>
           {{- range $algorithms }}
           <th scope="col" class="cma-col-alg text-center" data-cma-col="{{ . }}">
             <button type="button" class="cma-sort" data-cma-sort="alg" data-cma-key="{{ . }}">{{ . }}</button>
@@ -111,19 +98,20 @@
       </thead>
       <tbody>
         {{- range $i, $m := sort $data.managers "name" }}
-        {{- $first := index $architectures (index $m.architectures 0) }}
-        <tr{{ if not (modBool $i 2) }} class="cma-stripe"{{ end }} data-cma-row data-name="{{ lower $m.name }}" data-arch="{{ delimit $m.architectures " " }}" data-arch-label="{{ lower $first.label }}">
-          <th scope="row" class="cma-col-name">{{ with $m.url }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $m.name }}</a>{{ else }}{{ $m.name }}{{ end }}</th>
-          <td class="cma-col-arch">
-            {{- range $key := $m.architectures }}
-            {{- $a := index $architectures $key }}
-            {{- if not $a }}{{ errorf "shortcode [cm-algos] - %q has unknown architecture %q" $m.name $key }}{{ end }}
-            <div class="cma-arch text-nowrap">
-              {{- if eq $a.icon "usb-drive" }}{{ partial "inline/cma-usb-drive.html" . }}{{ else }}{{ partial "assets/icon.html" (dict "page" $page "icon" (printf "%s fa-fw" $a.icon)) }}{{ end }}
-              <span>{{ $a.label }}</span>
-            </div>
-            {{- end }}
-          </td>
+        {{- range $m.architectures }}{{ if not (index $architectures .) }}{{ errorf "shortcode [cm-algos] - %q has unknown architecture %q" $m.name . }}{{ end }}{{ end }}
+        <tr{{ if not (modBool $i 2) }} class="cma-stripe"{{ end }} data-cma-row data-name="{{ lower $m.name }}">
+          <th scope="row" class="cma-col-name">
+            {{- with $m.url }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $m.name }}</a>{{ else }}{{ $m.name }}{{ end }}
+            <ul class="cma-archs list-unstyled" aria-label="Architectures">
+              {{- range $key := $m.architectures }}
+              {{- $a := index $architectures $key }}
+              <li class="cma-chip">
+                {{- if eq $a.icon "usb-drive" }}{{ partial "inline/cma-usb-drive.html" . }}{{ else }}{{ partial "assets/icon.html" (dict "page" $page "icon" (printf "%s fa-fw" $a.icon) "spacing" false) }}{{ end }}
+                <span>{{ $a.label }}</span>
+              </li>
+              {{- end }}
+            </ul>
+          </th>
           {{- range $alg := $algorithms }}
           {{- $cell := index $m.algorithms $alg | default dict }}
           {{- $key := $cell.status | default "unknown" }}
@@ -160,7 +148,7 @@
         </tr>
         {{- end }}
         <tr class="cma-empty cma-hidden" data-cma-empty>
-          <td colspan="{{ add 2 (len $algorithms) }}" class="text-center text-body-secondary py-3">No credential managers match the current filters.</td>
+          <td colspan="{{ add 1 (len $algorithms) }}" class="text-center text-body-secondary py-3">No credential managers match the current filters.</td>
         </tr>
       </tbody>
     </table>

@@ -146,7 +146,8 @@ p a:hover,li a:hover {
     left: 0;
     z-index: 1;
     background-color: var(--bs-body-bg);
-    min-width: 10rem;
+    min-width: 12rem;
+    max-width: 16rem;
   }
 
   .cma-col-alg {
@@ -156,7 +157,7 @@ p a:hover,li a:hover {
     position: relative;
   }
 
-  /* More breathing room than .table-sm's 0.25rem, so single-architecture rows aren't cramped */
+  /* More breathing room than .table-sm's 0.25rem */
   tbody > tr > * {
     padding-top: 0.6rem;
     padding-bottom: 0.6rem;
@@ -172,8 +173,27 @@ p a:hover,li a:hover {
   }
 }
 
-.cma-arch + .cma-arch {
-  margin-top: 0.25rem;
+.cma-archs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0.35rem 0 0;
+}
+
+.cma-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-pill);
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .cma-status {
@@ -320,20 +340,8 @@ p a:hover,li a:hover {
       grid-column: 1 / -1;
       position: static;
       background-color: transparent;
+      max-width: none;
       padding-bottom: 0.25rem;
-    }
-
-    .cma-col-arch {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.75rem;
-      padding-top: 0;
-      font-size: 0.8rem;
-    }
-
-    .cma-arch + .cma-arch {
-      margin-top: 0;
     }
 
     tbody .cma-col-alg {

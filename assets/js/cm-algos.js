@@ -11,7 +11,6 @@ function initAlgorithmTable (root) {
   const rows = [...tbody.querySelectorAll('[data-cma-row]')]
   const emptyRow = tbody.querySelector('[data-cma-empty]')
   const search = root.querySelector('[data-cma-search]')
-  const arch = root.querySelector('[data-cma-arch]')
   const alg = root.querySelector('[data-cma-alg]')
   const status = root.querySelector('[data-cma-status]')
   const count = root.querySelector('[data-cma-count]')
@@ -24,9 +23,7 @@ function initAlgorithmTable (root) {
 
   function compare (a, b) {
     let result = 0
-    if (sortState.type === 'arch') {
-      result = a.dataset.archLabel.localeCompare(b.dataset.archLabel)
-    } else if (sortState.type === 'alg') {
+    if (sortState.type === 'alg') {
       result = Number(cell(a, sortState.key).dataset.rank) - Number(cell(b, sortState.key).dataset.rank)
     }
     // Ties (and the name column) fall back to name, always A→Z unless sorting by name
@@ -64,7 +61,6 @@ function initAlgorithmTable (root) {
 
   function applyFilters () {
     const term = search.value.trim().toLowerCase()
-    const archValue = arch.value
     const algValue = alg.value
     const statusValue = status.value
     let visible = 0
@@ -72,7 +68,6 @@ function initAlgorithmTable (root) {
     rows.forEach(row => {
       let show = true
       if (term && !row.dataset.name.includes(term)) show = false
-      if (show && archValue && !row.dataset.arch.split(' ').includes(archValue)) show = false
       if (show && statusValue) {
         const cells = algValue
           ? [cell(row, algValue)]
@@ -110,10 +105,9 @@ function initAlgorithmTable (root) {
   })
 
   search.addEventListener('input', applyFilters)
-  ;[arch, alg, status].forEach(el => el.addEventListener('change', applyFilters))
+  ;[alg, status].forEach(el => el.addEventListener('change', applyFilters))
   root.querySelector('[data-cma-reset]').addEventListener('click', () => {
     search.value = ''
-    arch.value = ''
     alg.value = ''
     status.value = ''
     sortState = { type: 'name', key: null, dir: 1 }
