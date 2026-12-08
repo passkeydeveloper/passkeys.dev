@@ -45,6 +45,20 @@
         "ES256": { "status": "yes", "version": "Always" },
         "RS256": { "status": "no" }
       }
+    },
+    {
+      "name": "Bitwarden",
+      "architectures": ["native-macos", "native-android", "native-ios", "native-windows", "chromium-extension", "gecko-extension", "webkit-extension"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "future" },
+        "ML-DSA-44": { "status": "future" },
+        "ES512": { "status": "future" },
+        "ES384": { "status": "future" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
     }
   ]
 }
