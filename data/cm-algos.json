@@ -113,6 +113,20 @@
         "ES256": { "status": "yes" },
         "RS256": { "status": "no" }
       }
+    },
+    {
+      "name": "1Password",
+      "architectures": ["native-macos", "native-windows", "native-android", "native-ios", "chromium-extension", "webkit-extension", "gecko-extension"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "yes", "version": "Beta 8.12.44+" },
+        "ML-DSA-65": { "status": "yes", "version": "Beta 8.12.44+" },
+        "ML-DSA-44": { "status": "yes", "version": "Beta 8.12.44+" },
+        "ES512": { "status": "yes", "version": "Beta 8.12.50+" },
+        "ES384": { "status": "yes", "version": "Beta 8.12.50+" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes" },
+        "RS256": { "status": "no" }
+      }
     }
   ]
 }
