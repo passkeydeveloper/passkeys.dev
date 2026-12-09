@@ -44,6 +44,8 @@
         "chromium-extension",
         "webkit-extension",
         "gecko-extension",
+        "chrome-macos",
+        "chrome-windows",
         "native-macos",
         "native-ios",
         "native-android",

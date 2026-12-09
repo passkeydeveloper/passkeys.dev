@@ -71,6 +71,34 @@
         "ES256": { "status": "yes", "version": "Always" },
         "RS256": { "status": "yes", "version": "Always" }
       }
+    },
+    {
+      "name": "Apple Passwords",
+      "architectures": ["native-macos", "native-ios"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "no" },
+        "ML-DSA-44": { "status": "no" },
+        "ES512": { "status": "no" },
+        "ES384": { "status": "no" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
+    },
+    {
+      "name": "Google Password Manager",
+      "architectures": ["native-ios", "native-android", "chrome-macos", "chrome-windows"],
+      "algorithms": {
+        "ML-DSA-87": { "status": "no" },
+        "ML-DSA-65": { "status": "no" },
+        "ML-DSA-44": { "status": "no" },
+        "ES512": { "status": "no" },
+        "ES384": { "status": "no" },
+        "Ed25519": { "status": "no" },
+        "ES256": { "status": "yes", "version": "Always" },
+        "RS256": { "status": "no" }
+      }
     }
   ]
 }
