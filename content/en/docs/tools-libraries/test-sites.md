@@ -21,6 +21,12 @@ type: docs
 - [WebAuthn Response Debugger](https://debugger.simplewebauthn.dev/)
 - [Yubico WebAuthn Developers Demo Site](https://demo.yubico.com/webauthn-developers)
 
+### Features
+
+- [Featured Detection @ tools.passkeys.dev](https://tools.passkeys.dev/featuredetect/)
+- [Related Origin Validator @ tools.passkeys.dev](https://tools.passkeys.dev/relatedorigins/)
+- [WebAuthn Response Decoder @ tools.passkeys.devs](https://tools.passkeys.dev/responsedecoder/)
+
 The ["Awesome WebAuthn"](https://github.com/herrjemand/awesome-webauthn) GitHub repo is also regularly updated with tools and demos from the community.
 
 ## Demo Sites
