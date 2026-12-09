@@ -1,0 +1,41 @@
+[tools]
+go = "1.23"
+node = "lts"
+hugo-extended = "{{ read_file(path='.hvm') | trim | replace(from='/extended', to='') | trim_start(pat='v') }}" # version comes from .hvm
+"aqua:sass/dart-sass" = "latest"
+"npm:markdownlint-cli2" = "latest"
+
+[tasks.setup]
+description = "Install dependencies and enable the pre-commit hook"
+run = [
+  "npm install",
+  "git config core.hooksPath .git-hooks",
+  "chmod a+x .git-hooks/pre-commit",
+]
+
+[tasks.start]
+description = "Run the Hugo dev server (http://localhost:1313)"
+depends = ["setup"]
+run = "hugo server --disableFastRender --printI18nWarnings"
+
+[tasks.build]
+description = "Production build (matches the server-side build)"
+depends = ["setup"]
+run = "hugo --gc --minify"
+
+[tasks.lint]
+description = "Lint Markdown files"
+run = 'markdownlint-cli2 "*.md" "content/**/*.md"'
+
+[tasks."validate:data"]
+description = "Validate data files against their JSON schemas"
+depends = ["setup"]
+run = "node scripts/validate-data.mjs"
+
+[tasks.check]
+description = "Run all pre-commit checks"
+depends = ["lint", "validate:data"]
+
+[tasks."mod:update"]
+description = "Update Hugo modules"
+run = "hugo mod get -u ./... && hugo mod tidy"

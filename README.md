@@ -2,23 +2,31 @@
 
 ## Development
 
-The following dependencies are required to work on passkeys.dev locally:
+Dependencies and tasks are managed with [mise](https://mise.jdx.dev/). Install mise, then from the project folder run:
 
-- [Golang 1.23.x](https://go.dev/dl/)
-- [Hugo Extended v0.165.x](https://gohugo.io/installation/)
-- [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2#install) (installed globally)
-- [Dart Sass](https://github.com/sass/dart-sass?tab=readme-ov-file#using-dart-sass  )
-
-Once these are installed, enable pre-commit linting:
-
-1. In the project folder, run `git config core.hooksPath .git-hooks`
-2. Make the hook executable: `chmod a+x .git-hooks/pre-commit`
-
-The pre-commit hook also validates data files against their JSON schemas (`npm run validate:data`), so run `npm install` first.
-
-Then run `hugo server` to start the dev server!
+```sh
+mise trust
+mise install   # Go, Node, Hugo Extended, Dart Sass, markdownlint-cli2
+mise run start # installs npm deps, enables the pre-commit hook, starts the dev server
+```
 
 The site will be available locally at http://localhost:1313.
+
+### Tasks
+
+Run `mise tasks` to list them all.
+
+| Task                     | Description                                             |
+| ------------------------ | ------------------------------------------------------- |
+| `mise run setup`         | Install npm dependencies and enable the pre-commit hook |
+| `mise run start`         | Run the Hugo dev server                                 |
+| `mise run build`         | Production build (`hugo --gc --minify`)                 |
+| `mise run lint`          | Lint Markdown with markdownlint-cli2                    |
+| `mise run validate:data` | Validate data files against their JSON schemas          |
+| `mise run check`         | Run all pre-commit checks (`lint` and `validate:data`)  |
+| `mise run mod:update`    | Update Hugo modules                                     |
+
+The pre-commit hook (`.git-hooks/pre-commit`) runs the same lint and data validation checks.
 
 ## Data-driven pages
 
@@ -26,10 +34,4 @@ The [credential manager algorithm support](content/en/docs/reference/credential-
 
 ## Managing Hugo
 
-It is recommended to use [Hugo Version Manager](https://github.com/jmooring/hvm) to ensure you're running the same version of Hugo as the server-side build process.
-
-Installation and setup instructions here: https://github.com/jmooring/hvm
-
-HVM will automatically pull the correct version from `.hvm`.
-
-You can also use a more general tool like [mise](https://mise.jdx.dev/).
+Hugo Extended is installed by mise at the version in `.hvm` (read via a template in `mise.toml`), so `.hvm` stays the single source of truth for both mise and [Hugo Version Manager](https://github.com/jmooring/hvm). To change the Hugo version, edit `.hvm` only.
