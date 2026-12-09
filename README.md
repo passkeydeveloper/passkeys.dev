@@ -6,8 +6,8 @@ Dependencies and tasks are managed with [mise](https://mise.jdx.dev/). Install m
 
 ```sh
 mise trust
-mise install   # Go, Node, Hugo Extended, Dart Sass, markdownlint-cli2
-mise run start # installs npm deps, enables the pre-commit hook, starts the dev server
+mise install   # Go, Node, Hugo Extended, Dart Sass, markdownlint-cli2; then installs npm deps and enables the pre-commit hook
+mise run start # starts the dev server
 ```
 
 The site will be available locally at http://localhost:1313.

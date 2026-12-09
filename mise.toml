@@ -5,6 +5,9 @@ hugo-extended = "{{ read_file(path='.hvm') | trim | replace(from='/extended', to
 "aqua:sass/dart-sass" = "latest"
 "npm:markdownlint-cli2" = "latest"
 
+[hooks]
+postinstall = "mise run setup" # npm deps + pre-commit hook, so `mise install` is all a new clone needs
+
 [tasks.setup]
 description = "Install dependencies and enable the pre-commit hook"
 run = [
