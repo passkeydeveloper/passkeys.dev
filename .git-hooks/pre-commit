@@ -2,10 +2,32 @@
 
 status=0
 
-echo "Running pre-commit checks..."
-markdownlint-cli2 "*.md" "content/**/*.md" || status=1
+# Staged files that were added, copied, modified or renamed (not deleted)
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
 
-echo "Validating data files against JSON schemas..."
-node scripts/validate-data.mjs || status=1
+echo "Running pre-commit checks..."
+
+# Markdown: only root-level *.md and content/**/*.md that are staged
+md_files=()
+while IFS= read -r f; do
+  [[ -z "$f" ]] && continue
+  if [[ "$f" == *.md && ( "$f" != */* || "$f" == content/* ) ]]; then
+    md_files+=("$f")
+  fi
+done <<< "$staged"
+
+if (( ${#md_files[@]} )); then
+  markdownlint-cli2 "${md_files[@]}" || status=1
+else
+  echo "No staged Markdown files, skipping lint."
+fi
+
+# Data validation: only when a data file, schema, or the validator itself is staged
+if grep -qE '^(data/|schemas/|scripts/validate-data\.mjs$)' <<< "$staged"; then
+  echo "Validating data files against JSON schemas..."
+  node scripts/validate-data.mjs || status=1
+else
+  echo "No staged data/schema changes, skipping validation."
+fi
 
 exit $status
