@@ -1,45 +1,37 @@
 ---
 title: About passkeys.dev
-description: 
+description:
 layout: fullpage
 ---
 
-passkeys.dev is brought to you by members of the [W3C WebAuthn Community Adoption Group](https://www.w3.org/community/webauthn-adoption/) and the [FIDO Alliance](https://fidoalliance.org/).
+passkeys.dev is brought to you by members of the [W3C Web Identity & Credentials Adoption Community Group](https://www.w3.org/groups/cg/wica/) and the [FIDO Alliance](https://fidoalliance.org/), and the M3 Foundation.
 
 ## Engage and Contribute
 
-{{< card-group padding="3" gutter="3" wrapper="mt-4 mb-4" cols="2">}}
-    {{< card title="Ask & Discuss" icon="fa fa-comments" >}}
+{{< card-group cols="4" gutter="3" padding="3" wrapper="my-4 about-links" >}}
+  {{< card title="Ask & Discuss" icon="fas fa-comments" >}}
 
-- [W3C WebAuthn Community Adoption Group](https://www.w3.org/community/webauthn-adoption/)
-- [Passkeys Developer Discussions (passkeys.dev/discuss)](https://github.com/orgs/passkeydeveloper/discussions)
-    {{< /card >}}
-    {{< card title="Github" icon="fab github" >}}
-- [Suggest content or report a site issue](https://github.com/passkeydeveloper/passkeys.dev/issues/new/choose)
-    {{< /card >}}
-    {{< card title="Bluesky" icon="fab bluesky" >}}
-- [Passkeys Developer](https://fosstodon.org/@passkeysdev)
-    {{< /card >}}
-    {{< card title="Mastodon" icon="fab mastodon" >}}
-- [Passkeys Developer](https://fosstodon.org/@passkeysdev)
-- [W3C Developer](https://w3c.social/@w3cdevs)
-    {{< /card >}}
+- [W3C Adoption Group](https://www.w3.org/community/webauthn-adoption/)
+- [Developer Discussions](https://github.com/orgs/passkeydeveloper/discussions)
+  {{< /card >}}
+  {{< card title="GitHub" icon="fab fa-github" >}}
+- [Suggest content or report an issue](https://github.com/passkeydeveloper/passkeys.dev/issues/new/choose)
+  {{< /card >}}
+  {{< card title="Bluesky" icon="fab fa-bluesky" >}}
+- [@passkeys.dev](https://bsky.app/profile/passkeys.dev)
+  {{< /card >}}
+  {{< card title="Mastodon" icon="fab fa-mastodon" >}}
+- [@passkeysdev@fosstodon.org](https://fosstodon.org/@passkeysdev)
+- [@w3cdevs@w3c.social](https://w3c.social/@w3cdevs)
+  {{< /card >}}
 {{< /card-group >}}
 
 Contributing guidance coming soon!
 
 ## Maintainers
 
-Tim Cappalli
-[{{< fab fa-github >}}](https://github.com/timcappalli)
-[{{< fab fa-mastodon >}}](https://infosec.exchange/@timcappalli)
-[{{< fas fa-at >}}](https://www.threads.net/@timcappalli)
-[{{< fas fa-house >}}](https://timcappalli.me/)
-
-Matthew Miller
-[{{< fab fa-github >}}](https://github.com/MasterKale)
-[{{< fab fa-mastodon >}}](https://infosec.exchange/@iamkale)
-[{{< fas fa-house >}}](https://millerti.me/)
+- Tim Cappalli [{{< fab fa-github >}}](https://github.com/timcappalli) [{{< fab fa-bluesky >}}](https://bsky.app/profile/timcappalli.me) [{{< fab fa-mastodon >}}](https://infosec.exchange/@timcappalli) [{{< fas fa-house >}}](https://timcappalli.me/)
+- Matthew Miller [{{< fab fa-github >}}](https://github.com/MasterKale) [{{< fab fa-mastodon >}}](https://infosec.exchange/@iamkale) [{{< fas fa-house >}}](https://millerti.me/)
 
 ## Contributors
 

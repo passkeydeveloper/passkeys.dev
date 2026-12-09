@@ -2,7 +2,7 @@
  "compilerOptions": {
   "paths": {
    "*": [
-    "../../../../Library/Caches/hugo_cache/modules/filecache/modules/pkg/mod/github.com/gethinode/hinode/v3@v3.54.9/assets/*",
+    "../../../../Library/Caches/hugo_cache/modules/filecache/modules/pkg/mod/github.com/gethinode/hinode/v3@v3.55.8/assets/*",
     "../../../../Library/Caches/hugo_cache/modules/filecache/modules/pkg/mod/github.com/nextapps-de/flexsearch@v0.0.0-20260529083235-f7ed963096a0/dist/*",
     "../../../../Library/Caches/hugo_cache/modules/filecache/modules/pkg/mod/github.com/twbs/bootstrap@v5.3.9+incompatible/dist/js/*"
    ]

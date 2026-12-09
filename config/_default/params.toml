@@ -28,7 +28,7 @@
 
 [footer]
     license = '<a href="/about/#copyright-and-attributions">CC BY-NC-ND 4.0</a>'
-    description = 'This site is brought to you by members of the <a href="https://www.w3.org/groups/cg/wica/" target="_blank">W3C Web Identity & Credentials Adoption CG</a> and the <a href="https://fidoalliance.org/" target="_blank">FIDO Alliance.</a>'
+    description = 'Brought to you by members of the <a href="https://www.w3.org/groups/cg/wica/" target="_blank">W3C WICA CG</a> and the <a href="https://fidoalliance.org/" target="_blank">FIDO Alliance</a>, and the M3 Foundation.'
 [favicon]
     logo = "img/favicon.png"
     sizes = [16, 32, 48]
