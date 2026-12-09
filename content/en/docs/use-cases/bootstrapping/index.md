@@ -125,19 +125,25 @@ The user verification result (conveyed in [authenticator data flags](https://www
 
 First, verify that the user is sufficiently strongly authenticated using other login methods, including multi-factor authentication.
 
-Second, ensure that the user's device and OS combo supports passkeys by calling:
+Second, ensure that the user's device and OS combo supports passkeys by checking the `passkeyPlatformAuthenticator` client capability:
 
 ```js
-PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+const capabilities = await PublicKeyCredential.getClientCapabilities();
+const passkeysSupported = capabilities.passkeyPlatformAuthenticator === true;
 ```
 
-If passkeys are supported, this will return `true`. If they aren't supported, this will return `false` and you should abort the passkey enrollment flow.
+If passkeys are supported, `passkeyPlatformAuthenticator` will be `true`. If it is `false` or missing, you should abort the passkey enrollment flow.
+
+> [!NOTE]
+> If the browser doesn't support `getClientCapabilities()`, fall back to `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()`.
 
 Serve an opt-in or "upsell" modal/interstitial or page to the user offering them to create a passkey:
 
 {{< image src="pkdd-interstitial-upgradeaccount.png" class="col-10 col-md-7" wrapper="text-center" title="A sample interstitial with the title: Faster, safer sign-in with passkeys, with the passkey icon to the left. Below is text that reads: You can now sign into this site using your face, fingerprint, or device PIN! Under that is a button that says create a passkey and a link that says not now.">}}
 
 > Consider showing (or linking to) longer descriptions explaining that all users that are able to unlock the current device will be able to access the account at the relying party to ensure that the user is giving fully informed consent.
+>
+> The consumer site [whatarepasskeys.info](https://whatarepasskeys.info) is designed to be linked from these types of screens to help users understand passkeys.
 
 If the user consents, call `navigator.credentials.create()` with the options as shown in the example below:
 
@@ -164,13 +170,35 @@ navigator.credentials.create({
     challenge: Uint8Array.from("XZJscsUqtBH7ZB90t2g0EbZTZYlbSRK6lq7zlN2lJKuoYMnp7Qo2OLzD7xawL3s", c => c.charCodeAt(0)),
     pubKeyCredParams: [
       // an array of objects describing what public key types are acceptable to a server.
+      // the list of algorithms below is the current recommendation.
+      // remove algorithms your server does not support.
       {
         "type": "public-key",
-        "alg": -7 // EC P256
+        "alg": -50 // ML-DSA-87
       },
       {
         "type": "public-key",
-        "alg": -257 // RSA
+        "alg": -49 // ML-DSA-65
+      },
+      {
+        "type": "public-key",
+        "alg": -48 // ML-DSA-44
+      },
+      {
+        "type": "public-key",
+        "alg": -36 // ES512 (EC P-521)
+      },
+      {
+        "type": "public-key",
+        "alg": -35 // ES384 (EC P-384)
+      },
+      {
+        "type": "public-key",
+        "alg": -257 // RS256 (RSASSA-PKCS1-v1_5)
+      },
+      {
+        "type": "public-key",
+        "alg": -7 // ES256 (EC P-256)
       }
     ],
     excludeCredentials: [
@@ -202,6 +230,14 @@ navigator.credentials.create({
   }
 })
 ```
+
+> [!IMPORTANT]
+> Only list algorithms in `pubKeyCredParams` that your server can verify.
+> The authenticator may pick any algorithm you list.
+> If it picks one your server doesn't support, registration fails after the user has already created the passkey.
+> That leaves an orphaned credential in their credential manager and can leave the user locked out of their account.
+
+<!-- -->
 
 > [!NOTE] A note on attestation
 > We recommend that most relying parties not specify the attestation conveyance parameter `attestation` (thus defaulting to none), or instead explicitly use the value `indirect`. This guarantees the most streamlined user experience (platforms are likely to obtain consent from the user for other types of attestation conveyances, which likely results in a larger fraction of unsuccessful credential creations due to users canceling the creation).
