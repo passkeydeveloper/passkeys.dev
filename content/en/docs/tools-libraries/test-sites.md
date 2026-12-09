@@ -2,7 +2,7 @@
 title: "Test Sites & Tools"
 description: "A list of helpful WebAuthn test sites and other developer tools."
 date: 2022-09-24T16:02:27.390Z
-weight: 311
+weight: 321
 layout: docs
 type: docs
 ---
@@ -11,13 +11,12 @@ type: docs
 
 ### Basic
 
-- [WebAuthn.io](https://webauthn.io)
+- [tools.passkeys.dev](https://tools.passkeys.dev)
 - [Yubico Demo Site](https://demo.yubico.com/webauthn-technical/)
-- [WebAuthn.me](https://webauthn.me/)
 
 ### Advanced
 
-- [aka.ms/webauthntest](https://aka.ms/webauthntest)
+- [ctap.dev](https://ctap.dev)
 - [lbuchs/WebAuthn](https://webauthn.lubu.ch/_test/client.html)
 - [WebAuthn Response Debugger](https://debugger.simplewebauthn.dev/)
 - [Yubico WebAuthn Developers Demo Site](https://demo.yubico.com/webauthn-developers)
@@ -28,7 +27,7 @@ The ["Awesome WebAuthn"](https://github.com/herrjemand/awesome-webauthn) GitHub 
 
 ### General Passkey Demos
 
-- [webauthn.io](https://webauthn.io)
+- [tools.passkeys.dev](https://tools.passkeys.dev)
 
 ### Vendor Demo Sites
 
