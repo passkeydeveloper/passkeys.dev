@@ -11,7 +11,6 @@ passkeys.dev is brought to you by members of the [W3C Web Identity & Credentials
 {{< card-group cols="4" gutter="3" padding="3" wrapper="my-4 about-links" >}}
   {{< card title="Ask & Discuss" icon="fas fa-comments" >}}
 
-- [W3C Adoption Group](https://www.w3.org/community/webauthn-adoption/)
 - [Developer Discussions](https://github.com/orgs/passkeydeveloper/discussions)
   {{< /card >}}
   {{< card title="GitHub" icon="fab fa-github" >}}
