@@ -91,10 +91,10 @@
       "architectures": ["native-ios", "native-android", "chrome-macos", "chrome-windows"],
       "algorithms": {
         "ML-DSA-87": { "status": "no" },
-        "ML-DSA-65": { "status": "no" },
-        "ML-DSA-44": { "status": "no" },
+        "ML-DSA-65": { "status": "future" },
+        "ML-DSA-44": { "status": "future" },
         "ES512": { "status": "no" },
-        "ES384": { "status": "no" },
+        "ES384": { "status": "future" },
         "Ed25519": { "status": "no" },
         "ES256": { "status": "yes"},
         "RS256": { "status": "no" }
