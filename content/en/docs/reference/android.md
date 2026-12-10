@@ -64,17 +64,21 @@ AuthTab is available from Chrome 137+ via the AndroidX Browser library (`android
 
 `WebView` is the embedded WebView (EWV) on Android. Embedded WebViews allow the calling app full control over the embedded web session, including modifying and intercepting requests, so many web platform features are limited in these contexts.
 
-WebAuthn is currently not directly supported in embedded WebViews on Android, but adding additional code can allow you to break out of the EWV to call the platform's Credential Manager APIs.
+WebAuthn is supported in embedded WebViews starting with [AndroidX WebKit 1.12.0](https://developer.android.com/jetpack/androidx/releases/webkit#1.12.0).
+It is off by default: the app must check for `WebViewFeature.WEB_AUTHENTICATION` and enable it with [`WebSettingsCompat.setWebAuthenticationSupport()`](https://developer.android.com/reference/androidx/webkit/WebSettingsCompat).
+Whether the feature is available depends on the version of the WebView APK installed on the device.
 
-This is documented at [Android Developer: "Integrate Credential Manager with WebView](https://developer.android.com/training/sign-in/credential-manager-webview).
+Conditional mediation (`mediation: "conditional"`) is not supported in embedded WebViews.
+
+Setup is documented at [Android Developer: "Integrate Credential Manager with WebView"](https://developer.android.com/identity/sign-in/credential-manager-webview).
 
 > **NOTE:**
 >
-> Embedded WebViews run in the context of the calling app, meaning only passkeys for the linked web domain (RP ID) can be created or used for sign in.
+> With `WEB_AUTHENTICATION_SUPPORT_FOR_APP`, embedded WebViews run in the context of the calling app, so only passkeys for web domains (RP IDs) linked to the app via [Digital Asset Links](https://developers.google.com/identity/credential-sharing/set-up) can be created or used for sign in (same party).
 >
-> Said differently, only use EWV when sign in is handled by your own service (non-federated). When supporting multiple identity providers, System WebView should be used (see below).
+> Said differently, only use EWV when sign in is handled by your own service (non-federated). When supporting multiple identity providers, use [AuthTab](#authtab) or a System WebView (see below).
 
-{{< button color="light" button-size="sm" icon="fab fa-android" cue=false order="first" tooltip="Go to the Android developer docs" href="https://developer.android.com/develop/ui/views/layout/webapps/webview" >}}WebView docs @ Android Developer{{< /button >}}
+{{< button color="light" button-size="sm" icon="fab fa-android" cue=false order="first" tooltip="Go to the Android developer docs" href="https://developer.android.com/identity/sign-in/credential-manager-webview" >}}Credential Manager with WebView @ Android Developer{{< /button >}}
 
 <!-- TODO: add screenshot example -->
 
