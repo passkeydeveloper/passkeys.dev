@@ -72,11 +72,11 @@ Conditional mediation (`mediation: "conditional"`) is not supported in embedded 
 
 Setup is documented at [Android Developer: "Integrate Credential Manager with WebView"](https://developer.android.com/identity/sign-in/credential-manager-webview).
 
-> **NOTE:**
->
-> With `WEB_AUTHENTICATION_SUPPORT_FOR_APP`, embedded WebViews run in the context of the calling app, so only passkeys for web domains (RP IDs) linked to the app via [Digital Asset Links](https://developers.google.com/identity/credential-sharing/set-up) can be created or used for sign in (same party).
->
-> Said differently, only use EWV when sign in is handled by your own service (non-federated). When supporting multiple identity providers, use [AuthTab](#authtab) or a System WebView (see below).
+{{< alert alert-type="info" >}}
+With `WEB_AUTHENTICATION_SUPPORT_FOR_APP`, embedded WebViews run in the context of the calling app, so only passkeys for web domains (RP IDs) linked to the app via [Digital Asset Links](https://developers.google.com/identity/credential-sharing/set-up) can be created or used for sign in (same party).
+
+Said differently, only use EWV when sign in is handled by your own service (non-federated). When supporting multiple identity providers, use [AuthTab](#authtab) or a System WebView (see below).
+{{< /alert >}}
 
 {{< button color="light" button-size="sm" icon="fab fa-android" cue=false order="first" tooltip="Go to the Android developer docs" href="https://developer.android.com/identity/sign-in/credential-manager-webview" >}}Credential Manager with WebView @ Android Developer{{< /button >}}
 
