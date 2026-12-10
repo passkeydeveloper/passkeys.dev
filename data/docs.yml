@@ -19,6 +19,8 @@
 
 - title: Tools & Libraries
   pages:
+    - title: Client Test Tools
+      link: client-tools
     - title: Libraries
     - title: Test & Demo Sites
       link: test-sites
