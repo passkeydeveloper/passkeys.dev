@@ -19,7 +19,7 @@ A software authenticator built into Chrome DevTools, under **More tools → WebA
 
 You choose the protocol (CTAP2 or U2F), the transport, and support for passkeys, user verification, large blob, PRF and the backup flags. You can inspect, export and remove the credentials it creates, which makes it handy for testing registration and sign-in flows without hardware.
 
-**ML-DSA:** supported in Chrome Desktop 161.0.8208.0 and later.
+**ES384:** supported in Chrome Desktop 161.0.8208.0 and later.
 
 To best simulate a passkey credential manager, use the following settings:
 
