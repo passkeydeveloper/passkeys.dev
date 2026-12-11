@@ -119,3 +119,7 @@ On macOS, the user must set up a local system password. Enabling iCloud Keychain
 - [Supporting passkeys](https://developer.apple.com/documentation/authenticationservices/public-private_key_authentication/supporting_passkeys)
 - [Supporting device-bound passkeys on security keys](https://developer.apple.com/documentation/authenticationservices/public-private_key_authentication/supporting_security_key_authentication_using_physical_keys)
 - [Sample Code](https://developer.apple.com/documentation/authenticationservices/connecting_to_a_service_with_passkeys)
+
+## Community Resources
+
+- [Test native passkey provider app from Dashlane](https://github.com/Dashlane/ApplePasskeyTestApp)
