@@ -8,7 +8,7 @@
       "algorithms": {
         "ML-DSA-87": { "status": "future" },
         "ML-DSA-65": { "status": "yes", "version": "v6.2649.1+" },
-        "ML-DSA-44": { "status": "yes", "version": "v6.2649.1" },
+        "ML-DSA-44": { "status": "yes", "version": "v6.2649.1+" },
         "ES512": { "status": "future" },
         "ES384": { "status": "yes", "version": "v6.2649.1+" },
         "Ed25519": { "status": "no" },
