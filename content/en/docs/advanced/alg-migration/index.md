@@ -220,15 +220,19 @@ if (hints.includes("security-key")) options.authenticatorSelection.authenticator
 function transportsToHints(transports: string[]): PublicKeyCredentialHint[] {
   const hints: PublicKeyCredentialHint[] = [];
   for (const t of transports) {
-    const hint =
-      t === "internal"
-        ? "client-device"
-        : t === "hybrid"
-          ? "hybrid"
-          : ["usb", "nfc", "ble", "smart-card"].includes(t)
-            ? "security-key"
-            : undefined;
-    if (hint && !hints.includes(hint)) hints.push(hint);
+    let hint = undefined;
+    
+    if (t === 'internal') {
+      hint = 'client-device';
+    } else if (t === 'hybrid') {
+      hint = 'hybrid';
+    } else if (["usb", "nfc", "ble", "smart-card"].includes(t)) {
+      hint = 'security-key';
+    }
+
+    if (hint && !hints.includes(hint)) {
+      hints.push(hint);
+    };
   }
   return hints;
 }
