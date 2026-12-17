@@ -25,14 +25,18 @@ There are two approaches:
 
 These are the COSE algorithm identifiers used on this page.
 
-| Algorithm | COSE&nbsp;ID | Type                   | Notes                                                                         |
-| --------- | ------- | --------------------------- | ----------------------------------------------------------------------------- |
-| ES256     | `-7`    | ECDSA&nbsp;P-256            | Legacy default; supported by nearly all credential managers and security keys |
-| ES384     | `-35`   | ECDSA&nbsp;P-384            | Stronger classical ECDSA algorithm                                            |
-| ES512     | `-36`   | ECDSA&nbsp;P-521            | Strongest classical ECDSA algorithm                                           |
-| <span style="text-wrap: nowrap;">ML-DSA-44</span> | `-48`   | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 1,312 bytes, signature 2,420 bytes                                 |
-| <span style="text-wrap: nowrap;">ML-DSA-65</span> | `-49`   | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 1,952 bytes, signature 3,309 bytes                                 |
-| <span style="text-wrap: nowrap;">ML-DSA-87</span> | `-50`   | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 2,592 bytes, signature 4,627 bytes                                 |
+<!-- markdownlint-disable no-inline-html -->
+
+| Algorithm                                         | COSE&nbsp;ID | Type                                                               | Notes                                                                         |
+| ------------------------------------------------- | ------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| ES256                                             | `-7`         | ECDSA&nbsp;P-256                                                   | Legacy default; supported by nearly all credential managers and security keys |
+| ES384                                             | `-35`        | ECDSA&nbsp;P-384                                                   | Stronger classical ECDSA algorithm                                            |
+| ES512                                             | `-36`        | ECDSA&nbsp;P-521                                                   | Strongest classical ECDSA algorithm                                           |
+| <span style="text-wrap: nowrap;">ML-DSA-44</span> | `-48`        | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 1,312 bytes, signature 2,420 bytes                                 |
+| <span style="text-wrap: nowrap;">ML-DSA-65</span> | `-49`        | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 1,952 bytes, signature 3,309 bytes                                 |
+| <span style="text-wrap: nowrap;">ML-DSA-87</span> | `-50`        | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 2,592 bytes, signature 4,627 bytes                                 |
+
+<!-- markdownlint-enable no-inline-html -->
 
 ## Automatic Algorithm Upgrades
 
@@ -221,7 +225,7 @@ function transportsToHints(transports: string[]): PublicKeyCredentialHint[] {
   const hints: PublicKeyCredentialHint[] = [];
   for (const t of transports) {
     let hint = undefined;
-    
+
     if (t === 'internal') {
       hint = 'client-device';
     } else if (t === 'hybrid') {
@@ -476,7 +480,7 @@ This saves a step, but if the new passkey wasn't actually saved, the user can be
   This reaches users with the least effort on their part.
   This is the recommended approach.
 - **From passkey management:** a **Refresh** button next to each legacy passkey in account settings.
-  This is useful for users who want to upgrade on their own, and for support teams.
+  This can be useful for users who want to upgrade on their own, but it may be confusing for some users **so this approach is not recommended at this time**.
 
 #### Cleaning Up the Old Passkey
 
