@@ -1,24 +1,35 @@
 {
-    "version": "0.2",
-    "ignorePaths": [
-        "static/_redirects"
-    ],
-    "dictionaryDefinitions": [],
-    "dictionaries": [],
-    "words": [
-        "androidwin",
-        "autofilled",
-        "cctld",
-        "Dashlane",
-        "Enpass",
-        "fullpage",
-        "myshoppingcard",
-        "myshoppingcreditcard",
-        "myshoppingrewards",
-        "myshoppingtravel",
-        "nopad",
-        "pkdd"
-    ],
-    "ignoreWords": [],
-    "import": []
+  "version": "0.2",
+  "ignorePaths": [
+    "static/_redirects"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "dict",
+      "path": "./.cspell/dict.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": [
+    "dict"
+  ],
+  "patterns": [
+    {
+      "name": "markdown_code_block",
+      "pattern": "/^([ \\t]*`{3,}).*[\\s\\S]*?^\\1/gm"
+    },
+    {
+      "name": "hugo_shortcode",
+      "pattern": "/\\{\\{[<%][\\s\\S]*?[%>]\\}\\}/g"
+    }
+  ],
+  "languageSettings": [
+    {
+      "languageId": "markdown,mdx,astro",
+      "ignoreRegExpList": [
+        "markdown_code_block",
+        "hugo_shortcode"
+      ]
+    }
+  ]
 }

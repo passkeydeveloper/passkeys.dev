@@ -450,3 +450,9 @@ p a:hover,li a:hover {
     }
   }
 }
+
+/* Coming Soon callout (layouts/_shortcodes/coming-soon.html), styled like Hinode's blockquote alerts */
+.blockquote-alert-soon {
+    --bs-blockquote-alert-color: var(--#{$prefix}secondary);
+    --bs-blockquote-alert-heading-color: var(--#{$prefix}secondary-text-emphasis);
+}

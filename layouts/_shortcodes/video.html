@@ -49,7 +49,8 @@
 {{- else if $unsupportedfile -}}
   {{- errorf "No valid video file with filename %q found." $video_src -}}
 {{- else -}}
-<video {{ if ne (.Get "controls") "false" }}controls {{ end }}preload="auto" width="{{ or (.Get "width") $width }}" {{ with .Get "height" }}height="{{.}}"{{ end }} {{ if eq (.Get "autoplay") "true" }}autoplay {{ end }}{{ if eq (.Get "loop") "true" }}loop {{ end }}{{ if eq (.Get "muted") "true" }}muted {{ end }}{{ with $poster }}poster="{{ .RelPermalink }}" {{ end }}playsinline class="html-video">
+{{- $inview := eq (.Get "autoplay") "inview" -}}
+<video {{ if ne (.Get "controls") "false" }}controls {{ end }}preload="auto" width="{{ or (.Get "width") $width }}" {{ with .Get "height" }}height="{{.}}"{{ end }} {{ if eq (.Get "autoplay") "true" }}autoplay {{ end }}{{ if $inview }}data-autoplay-inview muted {{ end }}{{ if eq (.Get "loop") "true" }}loop {{ end }}{{ if and (not $inview) (eq (.Get "muted") "true") }}muted {{ end }}{{ with $poster }}poster="{{ .RelPermalink }}" {{ end }}playsinline class="html-video">
   {{- with $video_webm }}
     <source src="{{ .RelPermalink }}" type="video/webm">
     {{- $video_dl = . -}}
@@ -64,4 +65,27 @@
   {{- end }}
   <span>{{ i18n "videoUnsupported" $video_dl | safeHTML}}</span>
 </video>
+{{- if and $inview (not (.Page.Store.Get "videoInviewScript")) -}}
+{{- .Page.Store.Set "videoInviewScript" true }}
+<script>
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) {
+          var p = video.play();
+          if (p && p.catch) p.catch(function () {});
+        } else if (!video.paused) {
+          video.pause();
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('video[data-autoplay-inview]').forEach(function (v) {
+      observer.observe(v);
+    });
+  })();
+</script>
+{{- end -}}
 {{- end -}}
