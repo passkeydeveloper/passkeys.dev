@@ -122,7 +122,8 @@ See [Targeting Credential Managers and Authenticators](#targeting) for how to li
 
 #### Relying Party Changes
 
-- **Store the algorithm** of every passkey, or be able to read it from the stored COSE public key, so legacy passkeys can be found at sign-in.
+- Read public key algorithm identifiers from existing stored COSE passkey public keys so legacy passkeys can be found at sign-in.
+- **Record the public key algorithm** for every passkey created in this proposed upgrade flow
 - **Store the user handle** sent as `user.id` when each passkey was created, as the exact bytes (for example, base64url-encoded). The refresh must send the same bytes back.
 - **Store the transports** returned at registration, to build `hints` for the refresh.
 - **Keep the sign-in's attachment.** Save the `authenticatorAttachment` from the assertion that started the refresh. It says whether the user reached the passkey on this device or from another device or security key.
