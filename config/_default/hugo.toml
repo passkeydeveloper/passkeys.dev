@@ -10,3 +10,8 @@ enableRobotsTXT = true
 
 [[module.imports]]
   path = 'github.com/gethinode/hinode/v3'
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
