@@ -4,27 +4,13 @@
   "managers": [
     {
       "name": "Dashlane",
-      "architectures": ["native-macos", "native-android", "chromium-extension", "webkit-extension", "gecko-extension"],
+      "architectures": ["native-macos", "native-android", "chromium-extension", "webkit-extension", "gecko-extension", "native-ios"],
       "algorithms": {
         "ML-DSA-87": { "status": "future" },
         "ML-DSA-65": { "status": "yes", "version": "v6.2649.1+" },
         "ML-DSA-44": { "status": "yes", "version": "v6.2649.1+" },
         "ES512": { "status": "future" },
         "ES384": { "status": "yes", "version": "v6.2649.1+" },
-        "Ed25519": { "status": "no" },
-        "ES256": { "status": "yes" },
-        "RS256": { "status": "no" }
-      }
-    },
-    {
-      "name": "Dashlane",
-      "architectures": ["native-ios"],
-      "algorithms": {
-        "ML-DSA-87": { "status": "future" },
-        "ML-DSA-65": { "status": "yes", "version": "v6.2649.0+" },
-        "ML-DSA-44": { "status": "yes", "version": "v6.2649.0+" },
-        "ES512": { "status": "future" },
-        "ES384": { "status": "yes", "version": "v6.2649.0+" },
         "Ed25519": { "status": "no" },
         "ES256": { "status": "yes" },
         "RS256": { "status": "no" }
