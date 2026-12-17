@@ -25,14 +25,14 @@ There are two approaches:
 
 These are the COSE algorithm identifiers used on this page.
 
-| Algorithm | COSE ID | Type                    | Notes                                                                         |
-| --------- | ------- | ----------------------- | ----------------------------------------------------------------------------- |
-| ES256     | `-7`    | ECDSA P-256             | Legacy default; supported by nearly all credential managers and security keys |
-| ES384     | `-35`   | ECDSA P-384             | Stronger classical ECDSA algorithm                                            |
-| ES512     | `-36`   | ECDSA P-521             | Strongest classical ECDSA algorithm                                           |
-| ML-DSA-44 | `-48`   | Post-quantum (FIPS 204) | Public key 1,312 bytes, signature 2,420 bytes                                 |
-| ML-DSA-65 | `-49`   | Post-quantum (FIPS 204) | Public key 1,952 bytes, signature 3,309 bytes                                 |
-| ML-DSA-87 | `-50`   | Post-quantum (FIPS 204) | Public key 2,592 bytes, signature 4,627 bytes                                 |
+| Algorithm | COSE&nbsp;ID | Type                   | Notes                                                                         |
+| --------- | ------- | --------------------------- | ----------------------------------------------------------------------------- |
+| ES256     | `-7`    | ECDSA&nbsp;P-256            | Legacy default; supported by nearly all credential managers and security keys |
+| ES384     | `-35`   | ECDSA&nbsp;P-384            | Stronger classical ECDSA algorithm                                            |
+| ES512     | `-36`   | ECDSA&nbsp;P-521            | Strongest classical ECDSA algorithm                                           |
+| <span style="text-wrap: nowrap;">ML-DSA-44</span> | `-48`   | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 1,312 bytes, signature 2,420 bytes                                 |
+| <span style="text-wrap: nowrap;">ML-DSA-65</span> | `-49`   | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 1,952 bytes, signature 3,309 bytes                                 |
+| <span style="text-wrap: nowrap;">ML-DSA-87</span> | `-50`   | <span style="text-wrap: nowrap;">Post-quantum</span><br>(FIPS 204) | Public key 2,592 bytes, signature 4,627 bytes                                 |
 
 ## Automatic Algorithm Upgrades
 
