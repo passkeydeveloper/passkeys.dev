@@ -70,8 +70,7 @@ A passkey refresh makes a registration request that:
 - uses the **same `user.id`** (user handle) as the account's existing passkey, byte for byte, so the new passkey overwrites the old one
 - offers **only the new algorithms** in `pubKeyCredParams`
 - sends an **empty `excludeCredentials`**, so the credential manager or security key doesn't refuse the request because it already holds a passkey for this account
-- sets **`hints`** to match how the old passkey is stored, so the browser can help send the user back to the same credential manager or a security key
-- when the hint is `security-key`, also sets **`authenticatorSelection.authenticatorAttachment`** to `"cross-platform"`, so the request skips the local credential managers even in browsers that don't support `hints`
+- sets **`hints`** and **`authenticatorSelection.authenticatorAttachment`** to match how the user just reached the old passkey, so the browser and/or platform sends them back to the same credential manager, phone, or security key (see [Choose Hints and Attachment](#choose-hints-and-attachment))
 
 The Relying Party then saves the new passkey.
 Once the user has signed in with it, the RP disables the old one.
@@ -81,7 +80,7 @@ Once the user has signed in with it, the RP disables the old one.
 1. The user signs in with a passkey, as usual.
 2. The RP verifies the assertion, then looks up the algorithm of the stored public key.
 3. If the passkey uses a legacy algorithm, and its credential manager or security key is known to support the new algorithms (see [Targeting Credential Managers and Authenticators](#targeting)), the RP shows a **refresh interstitial** instead of finishing the sign-in.
-4. The user confirms. The RP returns creation options with the same `user.id`, the new algorithms, an empty `excludeCredentials`, and `hints` derived from the old passkey's transports.
+4. The user confirms. The RP returns creation options with the same `user.id`, the new algorithms, an empty `excludeCredentials`, and `hints` and `authenticatorAttachment` derived from the sign-in's attachment and the old passkey's transports.
 5. The browser calls `navigator.credentials.create()`. The credential manager creates a new passkey and overwrites the old one.
 6. The RP verifies the registration response and checks that the returned algorithm is one it offered.
 7. The RP stores the new passkey, linked to the old one. The old passkey stays enabled for now.
@@ -126,6 +125,7 @@ See [Targeting Credential Managers and Authenticators](#targeting) for how to li
 - **Store the algorithm** of every passkey, or be able to read it from the stored COSE public key, so legacy passkeys can be found at sign-in.
 - **Store the user handle** sent as `user.id` when each passkey was created, as the exact bytes (for example, base64url-encoded). The refresh must send the same bytes back.
 - **Store the transports** returned at registration, to build `hints` for the refresh.
+- **Keep the sign-in's attachment.** Save the `authenticatorAttachment` from the assertion that started the refresh. It says whether the user reached the passkey on this device or from another device or security key.
 - **Store the AAGUID**, if you plan to limit the refresh to known credential managers.
 - **Verify the new algorithms.** Make sure your WebAuthn server library and crypto runtime can verify ES384, ES512 and ML-DSA signatures before turning on the refresh.
 - **Size storage for post-quantum keys.** ML-DSA public keys are up to 2.6 KB and signatures up to 4.6 KB, compared to roughly 77 bytes and 72 bytes for ES256. Check database column sizes, request body limits, and any logging of assertions.
@@ -151,6 +151,8 @@ if (passkey.alg === ES256 && credentialManagerSupportsRefresh(passkey.aaguid)) {
     webAuthnUserID: passkey.webAuthnUserID, // The user handle the old passkey was created with
     oldCredentialId: passkey.id,
     transports: passkey.transports,
+    // From the AuthenticationResponseJSON: "platform", "cross-platform", or undefined.
+    attachment: response.authenticatorAttachment,
   });
   return { next: "refresh" };
 }
@@ -212,43 +214,87 @@ const options = await generateRegistrationOptions({
   },
 });
 
-const hints = transportsToHints(refresh.transports);
-if (hints.length) options.hints = hints;
-// Security keys are cross-platform authenticators. Unlike hints, this also works in browsers without hints support.
-if (hints.includes("security-key")) options.authenticatorSelection.authenticatorAttachment = "cross-platform";
+const target = refreshTarget(refresh.attachment, refresh.transports);
+if (target.hints.length) options.hints = target.hints;
+// Unlike hints, the attachment also works in browsers without hints support.
+if (target.attachment)
+  options.authenticatorSelection.authenticatorAttachment = target.attachment;
 ```
 
-`hints` steer the browser to the same kind of authenticator the user signed in with:
+#### Choose Hints and Attachment
+
+`hints` and `authenticatorAttachment` steer the browser and/or platform back to the authenticator the user just signed in with.
+Base them on the sign-in assertion's `authenticatorAttachment` when the browser reports one, and fall back to the old passkey's stored transports.
+
+The assertion's attachment is more precise, because transports only say how an authenticator _can_ be reached, not how it _was_ reached.
+For example, a passkey created on a phone usually has the transports `["internal", "hybrid"]`.
+If the user signed in to a laptop using Cross-Device Authentication with that phone, transports alone would hint `client-device` and send the user to a credential manager on the laptop, which would save a second passkey instead of overwriting the one on the phone.
+The assertion's attachment is `cross-platform`, so the refresh hints `hybrid` instead.
+
+<!-- markdownlint-disable no-inline-html -->
+
+| Sign-in `authenticatorAttachment` | Refresh `authenticatorAttachment`                               | Refresh `hints`                                                                                                                                                                        |
+| --------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`                        | `platform`                                                      | `client-device`                                                                                                                                                                        |
+| `cross-platform`                  | `cross-platform`                                                | `security-key` if the old passkey's transports include `usb`, `nfc`, `ble` or `smart-card`<br><br> `hybrid` if they include `hybrid`                                                   |
+| Not reported                      | Not set, unless a hint is `security-key`, then `cross-platform` | `client-device` if the old passkey's transports include `internal`<br><br> `security-key` if they include `usb`, `nfc`, `ble` or `smart-card`<br><br>`hybrid` if they include `hybrid` |
+
+<!-- markdownlint-enable no-inline-html -->
 
 ```ts
-function transportsToHints(transports: string[]): PublicKeyCredentialHint[] {
+type RefreshTarget = {
+  hints: PublicKeyCredentialHint[];
+  attachment?: AuthenticatorAttachment;
+};
+
+// attachment: the authenticatorAttachment of the sign-in assertion, if the browser reported one.
+// transports: the old passkey's transports, stored at registration.
+function refreshTarget(
+  attachment: AuthenticatorAttachment | undefined,
+  transports: string[],
+): RefreshTarget {
+  // The user signed in with a credential manager on this device.
+  if (attachment === "platform") {
+    return { hints: ["client-device"], attachment: "platform" };
+  }
+
   const hints: PublicKeyCredentialHint[] = [];
   for (const t of transports) {
-    let hint = undefined;
+    let hint: PublicKeyCredentialHint | undefined;
 
-    if (t === 'internal') {
-      hint = 'client-device';
-    } else if (t === 'hybrid') {
-      hint = 'hybrid';
+    if (t === "internal") {
+      // Skip if the user signed in from another device or a security key.
+      if (attachment !== "cross-platform") hint = "client-device";
+    } else if (t === "hybrid") {
+      hint = "hybrid";
     } else if (["usb", "nfc", "ble", "smart-card"].includes(t)) {
-      hint = 'security-key';
+      hint = "security-key";
     }
 
-    if (hint && !hints.includes(hint)) {
-      hints.push(hint);
-    };
+    if (hint && !hints.includes(hint)) hints.push(hint);
   }
-  return hints;
+
+  // Security keys are cross-platform authenticators.
+  if (attachment === "cross-platform" || hints.includes("security-key")) {
+    return { hints, attachment: "cross-platform" };
+  }
+  return { hints };
 }
 ```
+
+> [!NOTE]
+> The assertion's `authenticatorAttachment` is reported by the browser and isn't signed.
+> That's fine here: `hints` and `authenticatorAttachment` only shape the browser and/or platform UI, and the RP still verifies the registration response.
+
+<!-- -->
 
 > [!TIP]
 > If you're using SimpleWebAuthn, you can pass `preferredAuthenticatorType` to `generateRegistrationOptions()` instead of setting `hints` and `authenticatorAttachment` by hand.
 > It sets both for you: `"securityKey"` sets the `security-key` hint and a `cross-platform` attachment, `"localDevice"` sets `client-device` and `platform`, and `"remoteDevice"` sets `hybrid` and `cross-platform`.
-> It takes a single value, so choose it from the old passkey's transports (for example, `"securityKey"` when they include `usb`, `nfc`, `ble` or `smart-card`).
+> It takes a single value, so choose it from the table above: `"localDevice"` for a `platform` sign-in, `"securityKey"` when the transports include `usb`, `nfc`, `ble` or `smart-card`, and `"remoteDevice"` for a `cross-platform` sign-in over `hybrid`.
 
 Put together, the browser makes this request.
-In this example, the old passkey's transports were `["internal"]`:
+In this example, the user signed in with a `platform` attachment:
 
 ```js
 const credential = await navigator.credentials.create({
@@ -275,9 +321,10 @@ const credential = await navigator.credentials.create({
       residentKey: "required",
       requireResidentKey: true,
       userVerification: "required", // Set based on your policy requirements
-      // With a "security-key" hint, also set: authenticatorAttachment: "cross-platform"
+      // From the sign-in assertion's attachment.
+      authenticatorAttachment: "platform",
     },
-    // From the old passkey's transports.
+    // A platform sign-in means a credential manager on this device.
     hints: ["client-device"],
     attestation: "none",
     extensions: { credProps: true },
@@ -391,7 +438,7 @@ if (result.unknownCredential) {
 The refresh happens in the middle of a sign-in, so users need to understand that **nothing is wrong** with their account.
 
 - **Explain it briefly.** For example: _"Time for a quick passkey refresh. Nothing is wrong with your account. Renewing your passkey from time to time helps keep your account safe."_
-- **Tell users what they'll see next.** Use the AAGUID and transports of the passkey they just used. For example:
+- **Tell users what they'll see next.** Use the AAGUID of the passkey they just used and the hints you chose for the refresh. For example:
   - Transport `internal` and the Google Password Manager AAGUID: _"Save your passkey in **Google Password Manager** when prompted on the next screen."_
   - Transport `usb` or `nfc` and a YubiKey AAGUID: _"Connect your **YubiKey** and select **Security Key** on the next screen."_
 - **Name the credential manager** automatically using [FIDO Convenience MDS](https://fidoalliance.org/metadata/).
