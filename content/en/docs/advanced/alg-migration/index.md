@@ -17,9 +17,9 @@ To move a user to a new algorithm, a new passkey has to be created, and the old 
 
 There are two approaches:
 
-1. **[Passkey Refresh](#passkey-refresh):** the Relying Party (RP) drives the migration using a creation flow.
+1. **[Automatic Algorithm Upgrades](#automatic-algorithm-upgrades):** the RP and the credential manager or security key upgrade the passkey without a separate creation step.
+2. **[Passkey Refresh](#passkey-refresh):** the Relying Party (RP) drives the migration using a creation flow.
    After a user signs in with a legacy passkey, the RP asks them to create a replacement that overwrites the old passkey in their credential manager or security key.
-2. **[Automatic Algorithm Upgrades](#automatic-algorithm-upgrades):** the RP and the credential manager or security key upgrade the passkey without a separate creation step.
 
 ### Algorithms
 
@@ -33,6 +33,12 @@ These are the COSE algorithm identifiers used on this page.
 | ML-DSA-44 | `-48`   | Post-quantum (FIPS 204) | Public key 1,312 bytes, signature 2,420 bytes                                 |
 | ML-DSA-65 | `-49`   | Post-quantum (FIPS 204) | Public key 1,952 bytes, signature 3,309 bytes                                 |
 | ML-DSA-87 | `-50`   | Post-quantum (FIPS 204) | Public key 2,592 bytes, signature 4,627 bytes                                 |
+
+## Automatic Algorithm Upgrades
+
+{{< coming-soon >}}
+A series of new capabilities to offer a more seamless algorithm upgrade for passkeys is currently being designed for the WebAuthn API. This section will be updated when these new capabilities start rolling out in the ecosystem, expected late CY27Q1 or early CY27Q2.
+{{< /coming-soon >}}
 
 ## Passkey Refresh
 
@@ -513,12 +519,6 @@ Apple is aware of both, and this page will be updated as things change.
 Due to the second issue, RPs may want to skip the refresh flow when the browser is a non-Chromium browser on macOS (e.g., Firefox, Safari).
 
 Skipped users keep signing in with their existing passkeys as usual, and can be offered the refresh on a later sign-in from another browser, or once fixes ship.
-
-## Automatic Algorithm Upgrades
-
-{{< coming-soon >}}
-A series of new capabilities to offer a more seamless algorithm upgrade for passkeys is currently being designed for the WebAuthn API. This section will be updated when these new capabilities start rolling out in the ecosystem, expected late CY27Q1 or early CY27Q2.
-{{< /coming-soon >}}
 
 ## Additional Information
 
