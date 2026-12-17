@@ -49,8 +49,14 @@
 {{- else if $unsupportedfile -}}
   {{- errorf "No valid video file with filename %q found." $video_src -}}
 {{- else -}}
+{{- /* autoplay="inview" plays the video while it is on screen. controls="false" hides the
+       native controls; the video then toggles play/pause on click, Enter or Space, and a
+       restart button sits in its bottom-right corner.
+       Behavior lives in assets/js/html-video.js; "html-video" classes are safelisted in PurgeCSS. */ -}}
 {{- $inview := eq (.Get "autoplay") "inview" -}}
-<video {{ if ne (.Get "controls") "false" }}controls {{ end }}preload="auto" width="{{ or (.Get "width") $width }}" {{ with .Get "height" }}height="{{.}}"{{ end }} {{ if eq (.Get "autoplay") "true" }}autoplay {{ end }}{{ if $inview }}data-autoplay-inview muted {{ end }}{{ if eq (.Get "loop") "true" }}loop {{ end }}{{ if and (not $inview) (eq (.Get "muted") "true") }}muted {{ end }}{{ with $poster }}poster="{{ .RelPermalink }}" {{ end }}playsinline class="html-video">
+{{- $controls := ne (.Get "controls") "false" -}}
+{{- if not $controls }}<div class="html-video-wrap">{{ end }}
+<video {{ if $controls }}controls {{ end }}{{ if not $controls }}tabindex="0" aria-label="{{ or (.Get "title") "Video" }}: press to play or pause" {{ end }}preload="auto" width="{{ or (.Get "width") $width }}" {{ with .Get "height" }}height="{{.}}"{{ end }} {{ if eq (.Get "autoplay") "true" }}autoplay {{ end }}{{ if $inview }}data-autoplay-inview muted {{ end }}{{ if eq (.Get "loop") "true" }}loop {{ end }}{{ if and (not $inview) (eq (.Get "muted") "true") }}muted {{ end }}{{ with $poster }}poster="{{ .RelPermalink }}" {{ end }}playsinline class="html-video{{ if not $controls }} html-video-bare{{ end }}">
   {{- with $video_webm }}
     <source src="{{ .RelPermalink }}" type="video/webm">
     {{- $video_dl = . -}}
@@ -65,27 +71,10 @@
   {{- end }}
   <span>{{ i18n "videoUnsupported" $video_dl | safeHTML}}</span>
 </video>
-{{- if and $inview (not (.Page.Store.Get "videoInviewScript")) -}}
-{{- .Page.Store.Set "videoInviewScript" true }}
-<script>
-  (function () {
-    if (!('IntersectionObserver' in window)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var video = entry.target;
-        if (entry.isIntersecting) {
-          var p = video.play();
-          if (p && p.catch) p.catch(function () {});
-        } else if (!video.paused) {
-          video.pause();
-        }
-      });
-    }, { threshold: 0.5 });
-    document.querySelectorAll('video[data-autoplay-inview]').forEach(function (v) {
-      observer.observe(v);
-    });
-  })();
-</script>
-{{- end -}}
+{{- if not $controls }}
+  <button type="button" class="html-video-restart" aria-label="Restart video{{ with .Get "title" }}: {{ . }}{{ end }}" title="Restart">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+  </button>
+</div>
+{{- end }}
 {{- end -}}

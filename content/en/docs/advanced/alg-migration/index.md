@@ -98,14 +98,14 @@ The user then signs in with the new passkey, and the account's passkey list show
 
 The passkey is stored in a credential manager, which overwrites it in place during the refresh.
 
-{{< video src="pdd-refresh-cm.mp4" autoplay="inview" loop="true" muted="true" >}}
+{{< video src="pdd-refresh-cm.mp4" title="Passkey refresh with a credential manager" autoplay="inview" loop="true" muted="true" controls="false" >}}
 
 #### Security Key
 
 The passkey is stored on a security key.
 The refresh request asks for a cross-platform authenticator, so the browser or platform prompts for the security key, which overwrites the old passkey on the key.
 
-{{< video src="pdd-refresh-sk.mp4" autoplay="inview" loop="true" muted="true" >}}
+{{< video src="pdd-refresh-sk.mp4" title="Passkey refresh with a security key" autoplay="inview" loop="true" muted="true" controls="false" >}}
 
 ### Requirements
 
