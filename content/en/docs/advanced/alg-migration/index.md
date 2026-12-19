@@ -594,8 +594,11 @@ Apple is aware of both, and this page will be updated as things change.
   The native API that credential managers use on Apple platforms only allows ES256.
   Even a credential manager that supports stronger algorithms elsewhere can't use them there, in any browser or app that goes through the native API.
   Fixing this requires an OS update.
+  This only affects **creating** passkeys.
+  Passkeys created with stronger algorithms on other platforms still work for sign-in through the native API on Apple platforms.
 
 Due to the second issue, RPs may want to skip the refresh flow when the browser is a non-Chromium browser on macOS (e.g., Firefox, Safari).
+Base this on the browser running the refresh, not on whether the user has an Apple device: a passkey refreshed on another platform keeps working when the user signs in on their Apple devices.
 
 Skipped users keep signing in with their existing passkeys as usual, and can be offered the refresh on a later sign-in from another browser, or once fixes ship.
 
