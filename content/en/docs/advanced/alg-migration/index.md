@@ -41,7 +41,8 @@ These are the COSE algorithm identifiers used on this page.
 ## Automatic Algorithm Upgrades
 
 {{< coming-soon >}}
-A series of new capabilities to offer a more seamless algorithm upgrade for passkeys is currently being designed for the WebAuthn API. This section will be updated when these new capabilities start rolling out in the ecosystem, expected late CY27Q1 or early CY27Q2.
+A series of new capabilities to offer a more seamless algorithm upgrade for passkeys is currently being designed for the WebAuthn API.
+This section will be updated when these new capabilities start rolling out in the ecosystem, expected late first quarter or early second quarter 2027.
 {{< /coming-soon >}}
 
 ## Passkey Refresh
