@@ -46,6 +46,10 @@ A series of new capabilities to offer a more seamless algorithm upgrade for pass
 
 ## Passkey Refresh
 
+> [!WARNING]
+> **This guidance covers passkeys used for account sign-in only.**
+> Passkeys used for other purposes require additional considerations that aren't covered here.
+
 A passkey refresh replaces a user's "legacy" passkey with a new one that uses a stronger algorithm.
 The user never has to delete anything or manage two passkeys for the same account in their credential manager or security key.
 For the user, it's usually two quick prompts: create and sign in.
