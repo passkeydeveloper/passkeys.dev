@@ -57,9 +57,9 @@ For the user, it's usually one extra prompt during sign-in.
 
 It's built entirely from existing WebAuthn features: it doesn't need any new browser or platform APIs, and works today wherever a credential manager or authenticator supports the target algorithms.
 
-> [!WARNING]
-> **A passkey refresh is opportunistic, not perfect.**
-> It only reaches users when they sign in, only succeeds where the credential manager or authenticator already supports the new algorithms, and can't always tell ahead of time whether it will.
+> [!INFO]
+> **A passkey refresh flow is opportunistic, not perfect.**
+> It only reaches users when they sign in, only succeeds where the credential manager or security key already supports the new algorithms, and can't always tell ahead of time whether it will.
 > Some passkeys will stay on the legacy algorithm for a long time.
 > There are also [known issues on Apple platforms](#apple-platforms) that currently prevent the refresh from working in some cases.
 > Review the [Caveats](#caveats) closely before deploying it.
@@ -103,7 +103,7 @@ That one saves the new passkey without overwriting anything, and the old passkey
 
 1. The user signs in with a passkey, as usual.
 2. The RP verifies the assertion, then looks up the algorithm of the stored public key.
-3. If the passkey uses a legacy algorithm, and its credential manager or security key is known to support the new algorithms (see [Targeting Credential Managers and Authenticators](#targeting)), the RP shows a **refresh interstitial** instead of finishing the sign-in.
+3. If the passkey uses a legacy algorithm, and its credential manager or security key is known to support the new algorithms (see [Targeting Credential Managers and Security Keys](#targeting)), the RP shows a **refresh interstitial** instead of finishing the sign-in.
 4. The user confirms. The RP returns creation options with the same `user.id`, the new algorithms, an `excludeCredentials` list of the account's other passkeys (never the old one), and `hints` and `authenticatorAttachment` derived from the sign-in's attachment and the old passkey's transports.
 5. The browser calls `navigator.credentials.create()`. The credential manager creates a new passkey and overwrites the old one.
 6. The RP verifies the registration response and checks that the returned algorithm is one it offered.
@@ -141,7 +141,7 @@ The credential manager or security key must support at least one of the algorith
 If it supports none of them, `navigator.credentials.create()` fails with a `NotSupportedError`, and the user is left with their existing passkey.
 
 There's no client capability that reports which algorithms a credential manager supports, so it can't be detected before the request is made.
-See [Targeting Credential Managers and Authenticators](#targeting) for how to limit the refresh to credential managers and security keys that are known to work.
+See [Targeting Credential Managers and Security Keys](#targeting) for how to limit the refresh to credential managers and security keys that are known to work.
 
 #### Relying Party Changes
 
@@ -150,7 +150,7 @@ See [Targeting Credential Managers and Authenticators](#targeting) for how to li
 - **Store the user handle** sent as `user.id` when each passkey was created, as the exact bytes (for example, base64url-encoded). The refresh must send the same bytes back.
 - **Store the transports** returned at registration, to build `hints` for the refresh.
 - **Keep the sign-in's attachment.** Save the `authenticatorAttachment` from the assertion that started the refresh. It says whether the user reached the passkey on this device or from another device or security key.
-- **Store the AAGUID**, if you plan to limit the refresh to known credential managers.
+- **Store the AAGUID**, if you plan to limit the refresh to known credential managers and security keys.
 - **Verify the new algorithms.** Make sure your WebAuthn server library and crypto runtime can verify ES384, ES512 and ML-DSA signatures before turning on the refresh.
 - **Size storage for post-quantum keys.** ML-DSA public keys are up to 2.6 KB and signatures up to 4.6 KB, compared to roughly 77 bytes and 72 bytes for ES256. Check database column sizes, request body limits, and any logging of assertions.
 - **Log replacements.** Record in your audit log that the old credential ID was replaced by the new one, so support teams can follow what happened.
@@ -453,7 +453,7 @@ The refresh happens in the middle of a sign-in, so users need to understand that
 
 - **Mandatory:** no session is created until the refresh succeeds.
   This moves users quickly, but a user whose refresh fails can't sign in.
-  Offer a way to continue if the request fails with `NotSupportedError`, even when limiting the refresh to known credential managers (see [Caveats](#caveats)).
+  Offer a way to continue if the request fails with `NotSupportedError`, even when limiting the refresh to known credential managers and security keys (see [Caveats](#caveats)).
 - **Optional:** the user can choose **Not now** and continue signing in.
   The refresh is offered again on a later sign-in.
 
@@ -480,7 +480,7 @@ await setRefreshSnoozedUntil(refresh.oldCredentialId, Date.now() + HOLDDOWN_MS);
 await createSession(refresh.userId);
 ```
 
-#### Targeting Credential Managers and Authenticators {#targeting}
+#### Targeting Credential Managers and Security Keys {#targeting}
 
 Because a refresh fails on credential managers and security keys that don't support the new algorithms, it's recommended to only refresh passkeys whose **AAGUID** is on a list of credential managers and security keys known to support them.
 
