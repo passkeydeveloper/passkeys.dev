@@ -67,23 +67,43 @@ It's built entirely from existing WebAuthn features: it doesn't need any new bro
 
 The refresh relies on how credential managers and security keys store passkeys.
 They hold at most one passkey per **RP ID and user handle** (`user.id`).
-When a credential manager gets a registration request for an RP ID and user handle it already has a passkey for, it **overwrites** that passkey with the new one (assuming no `excludeCredentials` list is provided) [[Spec Reference](https://www.w3.org/TR/webauthn-3/#sctn-op-make-cred)].
+When a credential manager gets a registration request for an RP ID and user handle it already has a passkey for, it **overwrites** that passkey with the new one, unless that passkey's credential ID is in the request's `excludeCredentials`, in which case it refuses the request [[Spec Reference](https://www.w3.org/TR/webauthn-3/#sctn-op-make-cred)].
 
 A passkey refresh makes a registration request that:
 
 - uses the **same `user.id`** (user handle) as the account's existing passkey, byte for byte, so the new passkey overwrites the old one
 - offers **only the new algorithms** in `pubKeyCredParams`
-- sends an **empty `excludeCredentials`**, so the credential manager or security key doesn't refuse the request because it already holds a passkey for this account
+- lists the account's **other passkeys in `excludeCredentials`, but never the one being refreshed**, so the credential manager or security key holding the old passkey accepts the request, and any other one holding a passkey for this account refuses it (see [Why Exclude the Other Passkeys](#why-exclude-the-other-passkeys))
 - sets **`hints`** and **`authenticatorSelection.authenticatorAttachment`** to match how the user just reached the old passkey, so the browser and/or platform sends them back to the same credential manager, phone, or security key (see [Choose Hints and Attachment](#choose-hints-and-attachment))
 
 The Relying Party then saves the new passkey, deletes the old one, and finishes the sign-in.
+
+#### Why Exclude the Other Passkeys
+
+A user can have passkeys for the same account in more than one credential manager or security key, and they all share the account's `user.id`.
+The user picks where the new passkey is created, and `hints` and `authenticatorAttachment` only steer that choice.
+If the user picks a different credential manager that also holds a passkey for this account, and that passkey isn't excluded, the credential manager quietly **overwrites that other passkey** instead of the one being refreshed.
+The RP then deletes the old passkey, as the refresh expects.
+The account ends up with:
+
+- the old passkey deleted from the RP, but still in the original credential manager, which can no longer sign in with it
+- a stored record for the other passkey that no longer exists anywhere, because its credential manager replaced it
+
+Neither the user nor the RP gets an error, and the user finds out only when one of those passkeys fails to sign in.
+
+Listing the account's other passkeys in `excludeCredentials` prevents this: a credential manager or security key that holds one of them refuses the request instead of overwriting it.
+Never list the passkey being refreshed.
+Its credential manager would refuse too, and that's the one the refresh needs to reach.
+
+Excluding doesn't stop the user from choosing a credential manager that has no passkey for the account.
+That one saves the new passkey without overwriting anything, and the old passkey stays in the original credential manager until a `signalUnknownCredential` call removes it.
 
 ### Flow
 
 1. The user signs in with a passkey, as usual.
 2. The RP verifies the assertion, then looks up the algorithm of the stored public key.
 3. If the passkey uses a legacy algorithm, and its credential manager or security key is known to support the new algorithms (see [Targeting Credential Managers and Authenticators](#targeting)), the RP shows a **refresh interstitial** instead of finishing the sign-in.
-4. The user confirms. The RP returns creation options with the same `user.id`, the new algorithms, an empty `excludeCredentials`, and `hints` and `authenticatorAttachment` derived from the sign-in's attachment and the old passkey's transports.
+4. The user confirms. The RP returns creation options with the same `user.id`, the new algorithms, an `excludeCredentials` list of the account's other passkeys (never the old one), and `hints` and `authenticatorAttachment` derived from the sign-in's attachment and the old passkey's transports.
 5. The browser calls `navigator.credentials.create()`. The credential manager creates a new passkey and overwrites the old one.
 6. The RP verifies the registration response and checks that the returned algorithm is one it offered.
 7. The RP stores the new passkey and deletes the old one in a single transaction, and records the replacement in its audit log.
@@ -208,8 +228,12 @@ const options = await generateRegistrationOptions({
   userName: user.email,
   userDisplayName: user.name,
   supportedAlgorithmIDs: REFRESH_ALGS,
-  // Must be empty: listing the old passkey here would make the request fail.
-  excludeCredentials: [],
+  // The account's OTHER passkeys, so a different credential manager that holds
+  // one refuses instead of overwriting it. Never include the old passkey: its
+  // credential manager would refuse the request.
+  excludeCredentials: (await getPasskeys(refresh.userId))
+    .filter((p) => p.id !== refresh.oldCredentialId)
+    .map((p) => ({ id: p.id, transports: p.transports })),
   authenticatorSelection: {
     residentKey: "required",
     userVerification: "required", // Set based on your policy requirements
@@ -317,8 +341,10 @@ const credential = await navigator.credentials.create({
       { type: "public-key", alg: -36 }, // ES512
       { type: "public-key", alg: -35 }, // ES384
     ],
-    // Empty, so the credential manager doesn't refuse the request.
-    excludeCredentials: [],
+    // The account's other passkeys, never the one being refreshed.
+    excludeCredentials: [
+      { type: "public-key", id: "c2Vjb25kLXBhc3NrZXktaWQtNzg5MA", transports: ["usb"] },
+    ],
     authenticatorSelection: {
       residentKey: "required",
       requireResidentKey: true,
