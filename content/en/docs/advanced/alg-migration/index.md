@@ -52,7 +52,7 @@ A series of new capabilities to offer a more seamless algorithm upgrade for pass
 
 A passkey refresh replaces a user's "legacy" passkey with a new one that uses a stronger algorithm.
 The user never has to delete anything or manage two passkeys for the same account in their credential manager or security key.
-For the user, it's usually two quick prompts: create and sign in.
+For the user, it's usually one extra prompt during sign-in.
 
 It's built entirely from existing WebAuthn features: it doesn't need any new browser or platform APIs, and works today wherever a credential manager or authenticator supports the target algorithms.
 
@@ -76,8 +76,7 @@ A passkey refresh makes a registration request that:
 - sends an **empty `excludeCredentials`**, so the credential manager or security key doesn't refuse the request because it already holds a passkey for this account
 - sets **`hints`** and **`authenticatorSelection.authenticatorAttachment`** to match how the user just reached the old passkey, so the browser and/or platform sends them back to the same credential manager, phone, or security key (see [Choose Hints and Attachment](#choose-hints-and-attachment))
 
-The Relying Party then saves the new passkey.
-Once the user has signed in with it, the RP disables the old one.
+The Relying Party then saves the new passkey, deletes the old one, and finishes the sign-in.
 
 ### Flow
 
@@ -87,11 +86,10 @@ Once the user has signed in with it, the RP disables the old one.
 4. The user confirms. The RP returns creation options with the same `user.id`, the new algorithms, an empty `excludeCredentials`, and `hints` and `authenticatorAttachment` derived from the sign-in's attachment and the old passkey's transports.
 5. The browser calls `navigator.credentials.create()`. The credential manager creates a new passkey and overwrites the old one.
 6. The RP verifies the registration response and checks that the returned algorithm is one it offered.
-7. The RP stores the new passkey, linked to the old one. The old passkey stays enabled for now.
-8. The RP asks the user to sign in with the new passkey (recommended; see [Confirm the New Passkey](#confirm-the-new-passkey)).
-9. When the new passkey is used for the first time, the RP marks the old one as **disabled** and creates a session.
+7. The RP stores the new passkey and deletes the old one in a single transaction, and records the replacement in its audit log.
+8. The RP creates a session. The user already signed in with the old passkey in step 1, so they don't need to sign in again.
 
-From this point on, if the old passkey is ever presented (for example from a second credential manager that also had a copy), the RP rejects it and calls `signalUnknownCredential` so that credential manager can remove it.
+From this point on, if the old passkey is ever presented (for example from a device that hasn't synced yet, or a second credential manager that also had a copy), the RP doesn't recognize it, so it rejects it and calls `signalUnknownCredential` so that credential manager can remove it.
 
 ### Demo
 
@@ -134,8 +132,7 @@ See [Targeting Credential Managers and Authenticators](#targeting) for how to li
 - **Store the AAGUID**, if you plan to limit the refresh to known credential managers.
 - **Verify the new algorithms.** Make sure your WebAuthn server library and crypto runtime can verify ES384, ES512 and ML-DSA signatures before turning on the refresh.
 - **Size storage for post-quantum keys.** ML-DSA public keys are up to 2.6 KB and signatures up to 4.6 KB, compared to roughly 77 bytes and 72 bytes for ES256. Check database column sizes, request body limits, and any logging of assertions.
-- **Track credential status.** Passkeys should have a status (such as `enabled` or `disabled`) so a refreshed passkey can be retired without deleting its history.
-- **Link replacements.** A new passkey needs to record which passkey it replaces, so the old one can be disabled when the new one is first used.
+- **Log replacements.** Record in your audit log that the old credential ID was replaced by the new one, so support teams can follow what happened.
 
 ### Implementation
 
@@ -340,8 +337,8 @@ const credential = await navigator.credentials.create({
 
 #### Verify and Store the New Passkey
 
-Store the new passkey, linked to the passkey it replaces.
-Don't disable the old passkey yet: wait until the new one has been used to sign in.
+Store the new passkey and delete the old one in a single transaction, so the account is never left with both or neither.
+Then finish the sign-in: the user already signed in with the old passkey when the refresh started, so there's no need to ask them to sign in again.
 
 ```ts
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
@@ -372,64 +369,32 @@ const alg = decodeCredentialPublicKey(credential.publicKey).get(
 );
 if (!REFRESH_ALGS.includes(alg)) throw new Error("Unexpected algorithm");
 
-// Save the new passkey and remember which one it replaces.
-// The old passkey stays enabled until the new one is used.
-await insertPasskey(refresh.userId, credential, alg, {
-  // Always use the same user handle for all passkeys for a given user account
-  webAuthnUserID: refresh.webAuthnUserID,
-  // The new passkey always has a new credential ID. Like any registration, reject a
-  // credential ID that's already registered (including the old passkey's).
-  replaces: refresh.oldCredentialId,
-});
-
-// Next: ask the user to sign in with the new passkey.
-return { next: "signin", allowCredentials: [credential.id] };
-```
-
-The confirmation sign-in then lists only the new passkey, so the user goes straight to it:
-
-```js
-const credential = await navigator.credentials.get({
-  publicKey: PublicKeyCredential.parseRequestOptionsFromJSON({
-    challenge: "u4Kx9TbN2wQe7RmYc1LjH5sVaZ0gPfDiO3nWkU8tBqA",
-    rpId: "example.com",
-    // Only the new passkey, with the transports from its registration.
-    allowCredentials: [
-      {
-        type: "public-key",
-        id: "n3W_8kZqR2xLc5TbYm0VjH7sAe4gUdPiO1fNkQ6tXyB",
-        transports: ["internal"],
-      },
-    ],
-    userVerification: "required", // Set based on your policy requirements
-    timeout: 60000,
+// Save the new passkey, delete the old one, and record the replacement, all at once.
+await db.batch([
+  insertPasskey(refresh.userId, credential, alg, {
+    // Always use the same user handle for all passkeys for a given user account
+    webAuthnUserID: refresh.webAuthnUserID,
+    // The new passkey always has a new credential ID. Like any registration, reject a
+    // credential ID that's already registered (including the old passkey's).
   }),
-});
-```
+  deletePasskey(refresh.oldCredentialId),
+  logAuditEvent(refresh.userId, "passkey_replaced", {
+    oldCredentialId: refresh.oldCredentialId,
+    newCredentialId: credential.id,
+  }),
+]);
 
-#### Retire the Old Passkey on First Use
-
-When a passkey is used to sign in for the first time, and it replaces another passkey, disable the old one.
-The successful assertion proves the create ceremony worked and the user can reach the new passkey.
-
-```ts
-// At sign-in, after verifying the assertion:
-if (passkey.replaces) {
-  await db.batch([
-    disablePasskey(passkey.replaces, { replacedBy: passkey.id }),
-    clearReplaces(passkey.id),
-  ]);
-}
-
-await createSession(passkey.userId);
+// The user already signed in with the old passkey at the start of the refresh.
+await createSession(refresh.userId);
 ```
 
 #### Reject the Old Passkey
 
-If a disabled passkey is used to sign in, reject it and tell the credential manager it's no longer valid.
+If the old passkey is presented later, the RP no longer recognizes it.
+Reject it like any unknown credential, and tell the credential manager it's no longer valid.
 
 ```ts
-// Server returns { unknownCredential: true, credentialId, rpId } for disabled passkeys.
+// Server returns { unknownCredential: true, credentialId, rpId } for unrecognized credential IDs.
 if (result.unknownCredential) {
   await PublicKeyCredential.signalUnknownCredential?.({
     rpId: result.rpId,
@@ -447,8 +412,7 @@ The refresh happens in the middle of a sign-in, so users need to understand that
   - Transport `internal` and the Google Password Manager AAGUID: _"Save your passkey in **Google Password Manager** when prompted on the next screen."_
   - Transport `usb` or `nfc` and a YubiKey AAGUID: _"Connect your **YubiKey** and select **Security Key** on the next screen."_
 - **Name the credential manager** automatically using [FIDO Convenience MDS](https://fidoalliance.org/metadata/).
-- **Confirm success.** After the refresh, show a sign-in screen titled _"Use your new passkey"_, with the username pre-filled.
-  You can also initiate the sign-in flow automatically.
+- **Confirm success.** After the refresh, tell the user it worked (for example, _"Your passkey has been refreshed"_), then continue to where they were going.
 - **Reflect a change in passkey management.** If you show metadata such as "Created On" or "Last Used" with passkeys in account settings, consider updating the "Created On" value or adding a new "Refreshed On" element.
 
 ### Options
@@ -506,25 +470,22 @@ const REFRESH_ALGS = [
 > **Only include algorithms your backend can verify.**
 > Remove any algorithm your WebAuthn server library or crypto runtime doesn't support, even if it's higher in the list above.
 > A credential manager saves the new passkey, overwriting the old one, before it returns the response, so if the credential manager picks an algorithm the RP can't verify, the old passkey is already gone by the time the RP rejects the new one.
-> It's still enabled at the RP, but the user no longer has it, so they're effectively locked out of passkey sign-in for that account and have to fall back to account recovery.
+> It's still registered at the RP, but the user no longer has it, so they're effectively locked out of passkey sign-in for that account and have to fall back to account recovery.
 
 Including both `ES512` and `ES384` lets credential managers that support only one of the two still take part.
 
 Leaving out ES256 also avoids a Safari issue with security keys, where offering ES256 at all results in an ES256 passkey (see [Apple Platforms](#apple-platforms)).
 
-#### Confirm the New Passkey
+#### Delayed Retirement (Advanced) {#delayed-retirement}
 
-It is **highly recommended** that the RP asks the user to sign in with the new passkey right after the refresh, and uses that sign-in as the signal to disable the old passkey.
+Most RPs should delete the old passkey as soon as the registration is verified, as described above.
+RPs that want more assurance before the old passkey stops working can keep it valid for a while instead:
 
-A successful registration response only shows that a passkey was created.
-Signing in with it proves the create ceremony worked end to end: the credential manager saved the passkey, the user can reach it, and the RP stored it correctly.
-Until then, the old passkey stays enabled, so nothing is lost if something went wrong.
+- **Confirm sign-in:** right after the refresh, ask the user to sign in with the new passkey, using an `allowCredentials` list containing only the new passkey, and retire the old one when the new one is first used.
+- **Grace period:** keep the old passkey valid for a set time, or a set number of sign-ins, after the new one is first used, so devices that were offline during the refresh have time to sync the new passkey.
 
-The extra step is usually quick.
-Pre-fill the username and use an `allowCredentials` list containing the new passkey, so the user goes straight to it, and signing in is often just a touch or a glance.
-
-Alternatively, the RP can disable the old passkey and create a session as soon as the registration is verified.
-This saves a step, but if the new passkey wasn't actually saved, the user can be left without a working passkey.
+Both need extra state: a status for each passkey (such as `enabled` or `disabled`) and a link from the new passkey to the one it replaces.
+They also add a step or a delay to the refresh, so only use them if your RP needs them.
 
 #### Where to Offer the Refresh
 
@@ -536,16 +497,20 @@ This saves a step, but if the new passkey wasn't actually saved, the user can be
 
 #### Cleaning Up the Old Passkey
 
-- **Disable after first use:** disable the old passkey once the new one has been used to sign in (see [Confirm the New Passkey](#confirm-the-new-passkey)).
-- **Disable, don't delete:** keep the old passkey's record, marked as disabled and linked to its replacement. This helps support teams understand what happened, and lets the RP recognize the old passkey if it's presented later.
-- **Signal the credential manager:** call `signalUnknownCredential` whenever a disabled passkey is presented. After the old passkey is disabled, the RP can also call `signalAllAcceptedCredentials` with the account's current passkeys so credential managers can remove any leftover copies.
-  Don't call it before then: if the user saved the new passkey in a different credential manager, the old passkey is still valid, and signaling too early would remove it from the original credential manager.
+- **Delete it right away:** delete the old passkey in the same transaction that stores the new one (see [Verify and Store the New Passkey](#verify-and-store-the-new-passkey)).
+- **Keep the history in an audit log:** record that the old credential ID was replaced by the new one. This helps support teams understand what happened, without keeping the old passkey on the account.
+- **Signal the credential manager:** call `signalUnknownCredential` whenever the old passkey is presented. After the refresh, the RP can also call `signalAllAcceptedCredentials` with the account's current passkeys so credential managers can remove any leftover copies.
+  If the user saved the new passkey in a different credential manager, this also removes the old passkey from the original one. That's expected: the user has a working passkey in the credential manager they chose.
+  With [delayed retirement](#delayed-retirement), wait until the old passkey is retired before calling it.
 
 ### Caveats
 
-- **The user may save the new passkey somewhere else.** If the user picks a different credential manager in the browser or operating system's dialog, the new passkey is created there and the old passkey stays in the original credential manager.
+- **The user may save the new passkey somewhere else.** If the user picks a different credential manager in the browser or operating system's dialog, the new passkey is created there and the old passkey stays in the original credential manager, where it no longer works.
 - **The credential ID changes.** Anything keyed on the credential ID, such as audit logs or device records, needs to follow the replacement.
-  You may want to link them together (e.g., "replaced by").
+  Record the replacement in your audit log (e.g., "replaced by").
+- **Devices that haven't synced yet.** A synced credential manager may still offer the old passkey on a device that was offline during the refresh, until that device syncs.
+  The RP rejects it there and calls `signalUnknownCredential`, and the user can sign in once the new passkey arrives.
+  RPs that want to avoid this can use [delayed retirement](#delayed-retirement).
 - **Credential managers update on their own schedule.** Credential managers are software: apps, browser extensions, or parts of an operating system, and users update them at different times.
   Support for new algorithms ships in a specific version, and may roll out gradually or reach some platforms before others.
 - **The AAGUID usually doesn't change.** A credential manager typically keeps the same AAGUID across versions, and often across platforms.
