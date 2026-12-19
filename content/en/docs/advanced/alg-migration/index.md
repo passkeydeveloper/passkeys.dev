@@ -165,7 +165,12 @@ After verifying the assertion, check the stored algorithm before creating a sess
 ```ts
 const ES256 = -7;
 
-if (passkey.alg === ES256 && credentialManagerSupportsRefresh(passkey.aaguid)) {
+if (
+  passkey.alg === ES256 &&
+  credentialManagerSupportsRefresh(passkey.aaguid) &&
+  // Skip passkeys whose refresh the user postponed with "Not now" (see Mandatory or Optional).
+  !(passkey.refreshSnoozedUntil > Date.now())
+) {
   // Don't create a session yet. Remember who signed in and which passkey they used,
   // then show the refresh interstitial.
   await startRefreshCeremony({
@@ -450,6 +455,29 @@ The refresh happens in the middle of a sign-in, so users need to understand that
   Offer a way to continue if the request fails with `NotSupportedError`, even when limiting the refresh to known credential managers (see [Caveats](#caveats)).
 - **Optional:** the user can choose **Not now** and continue signing in.
   The refresh is offered again on a later sign-in.
+
+Unless you have strict requirements to force a refresh, offer the user a way to skip it, and set a **hold down period** so it doesn't come up every time they sign in.
+A good balance is to require one attempt:
+
+1. Show only the refresh button at first.
+2. If the attempt fails or is cancelled, for example because the credential manager or security key doesn't support the new algorithms yet, show **Not now**.
+3. When the user chooses **Not now**, create the session and record a hold down on the passkey, such as 7 days.
+   Don't offer the refresh for that passkey again until the hold down ends.
+
+This reduces repeated prompts for users whose credential manager or security key doesn't support the new algorithms yet.
+Enforce the rule on the server: accept **Not now** only once refresh options were issued for that sign-in.
+
+```ts
+const HOLDDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
+// POST /refresh/skip
+const refresh = await getRefreshCeremony();
+if (!refresh?.optionsIssued) {
+  return { error: "Try refreshing your passkey first." };
+}
+await setRefreshSnoozedUntil(refresh.oldCredentialId, Date.now() + HOLDDOWN_MS);
+await createSession(refresh.userId);
+```
 
 #### Targeting Credential Managers and Authenticators {#targeting}
 
