@@ -1,0 +1,24 @@
+{{- /*
+  Coming Soon callout.
+
+  Reuses Hinode's blockquote alert markup and classes (see Hinode's
+  layouts/_markup/render-blockquote.html) without overriding the render hook,
+  so Hinode updates to alerts still apply. Color: .blockquote-alert-soon in
+  assets/scss/theme/theme.scss.
+
+  Usage:
+    {{< coming-soon >}}
+    Markdown content.
+    {{< /coming-soon >}}
+
+  Optional params: icon (default "fas hourglass-half"), title (default "Coming Soon").
+*/ -}}
+{{- $icon := .Get "icon" | default "fas hourglass-half" -}}
+{{- $title := .Get "title" | default "Coming Soon" -}}
+<blockquote class="blockquote-alert blockquote-alert-soon">
+    <p class="blockquote-alert-heading">
+        {{ partial "assets/icon.html" (dict "page" .Page "icon" $icon "class" "fa-fw") }}
+        {{ $title }}
+    </p>
+    {{ .Page.RenderString (dict "display" "block") (trim .Inner "\n\r") }}
+</blockquote>

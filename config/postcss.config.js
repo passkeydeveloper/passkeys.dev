@@ -81,6 +81,7 @@ const purgecss = purgeCSSPlugin({
 
       // Component-specific prefixes
       /^cma-/,             // Credential manager algorithm table (JS-toggled classes)
+      /^html-video/,       // Local video shortcode (JS-toggled classes)
       /clipboard-/,        // Clipboard component
       /command-/,          // Command component
       /search-/,           // Search functionality (includes search-input, search-data-table)
