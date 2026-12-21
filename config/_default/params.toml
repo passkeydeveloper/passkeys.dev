@@ -20,6 +20,7 @@
     title = "passkeys.dev"
     breadcrumb = false
     toc = true
+    maxNumHeadings = 20
     sidebar = true
     fixed = true
     [navigation.search]

@@ -87,6 +87,17 @@ p a:hover,li a:hover {
   }
 }
 
+/* Current section in the TOC, set by assets/js/toc-active.js.
+   The left border is reserved on every item so the text doesn't shift. */
+.toc a.toc-item {
+  border-left: 2px solid transparent;
+  padding-left: 0.5rem;
+}
+.toc a.toc-item.toc-active {
+  color: var(--bs-primary);
+  border-left-color: var(--bs-primary);
+}
+
 /* Fix text-bg-body hardcoding color: #000, which breaks dark mode card text */
 @if $enable-dark-mode {
   @include color-mode(dark) {
