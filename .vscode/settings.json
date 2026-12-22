@@ -1,3 +1,7 @@
 {
-    "cSpell.enabled": true
+  "cSpell.enabled": true,
+  "files.associations": {
+    "_headers": "plaintext",
+    "_redirects": "plaintext"
+  }
 }
