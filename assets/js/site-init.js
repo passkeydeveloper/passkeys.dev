@@ -9,6 +9,6 @@ if (window.location.hostname === 'passkeys.dev') {
 
   const script = document.createElement('script')
   script.async = true
-  script.src = '/bits/main.js'
+  script.src = '/bits/main'
   document.head.appendChild(script)
 }
